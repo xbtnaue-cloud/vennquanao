@@ -1,0 +1,135 @@
+body{
+    margin:0;
+    font-family:Arial;
+    background: linear-gradient(120deg,#0f2027,#203a43,#2c5364);
+    color:white;
+}
+
+/* layout */
+
+.container{
+    display:flex;
+    min-height:100vh;
+}
+
+/* sidebar */
+
+.sidebar{
+
+    width:250px;
+
+    padding:30px;
+
+    backdrop-filter: blur(20px);
+
+    background: rgba(255,255,255,0.05);
+
+    border-right:1px solid rgba(255,255,255,0.2);
+
+}
+
+/* title */
+
+.sidebar h2{
+    margin-bottom:30px;
+}
+
+/* menu link */
+
+.sidebar a{
+
+    display:block;
+
+    padding:12px 18px;
+
+    margin-bottom:10px;
+
+    border-radius:25px;
+
+    text-decoration:none;
+
+    color:white;
+
+    background: rgba(255,255,255,0.08);
+
+    transition:0.3s;
+
+}
+
+.sidebar a:hover{
+
+    background: rgba(255,255,255,0.2);
+
+    transform:translateX(5px);
+
+}
+
+
+/* content */
+
+.content{
+
+    flex:1;
+
+    padding:40px;
+
+}
+
+
+/* card glass */
+
+.card{
+
+    backdrop-filter: blur(20px);
+
+    background: rgba(255,255,255,0.06);
+
+    border-radius:25px;
+
+    padding:30px;
+
+    margin-bottom:25px;
+
+    border:1px solid rgba(255,255,255,0.2);
+
+    box-shadow:0 15px 40px rgba(0,0,0,0.5);
+
+}
+
+/* statistics grid */
+
+.stats{
+
+    display:grid;
+
+    grid-template-columns:repeat(4,1fr);
+
+    gap:20px;
+
+}
+
+.stat-box{
+
+    padding:25px;
+
+    border-radius:20px;
+
+    background: rgba(255,255,255,0.08);
+
+    text-align:center;
+
+    backdrop-filter: blur(15px);
+
+    border:1px solid rgba(255,255,255,0.15);
+
+}
+
+.stat-box h3{
+    margin:0;
+}
+
+.stat-box p{
+    font-size:22px;
+    margin-top:10px;
+}
+

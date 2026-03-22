@@ -1,0 +1,1308 @@
+
+/* ===== 1. RESET & FONTS ===== */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+html {
+    scrollbar-width: none !important; /* Firefox */
+    -ms-overflow-style: none !important; /* IE/Edge cũ */
+}
+
+html::-webkit-scrollbar {
+    display: none !important; /* Chrome, Safari, Edge mới */
+    width: 0 !important;
+    height: 0 !important;
+}
+
+body {
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    overflow-y: overlay; /* Thủ thuật cho các trình duyệt Chromium */
+}
+
+body::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+}
+
+/* Áp dụng cho TẤT CẢ các thành phần khác có khả năng cuộn */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    scrollbar-width: none !important;
+}
+
+*::-webkit-scrollbar {
+    display: none !important;
+}
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* GIAO DIỆN LIQUID GLASS - BẢN CÂN ĐỐI CUỐI CÙNG */
+#saleListModal {
+    display: none;
+    position: fixed;
+    z-index: 10000;
+    left: 0; 
+    top: 0;
+    width: 100%; 
+    height: 100%;
+    background: rgba(0, 0, 0, 0.4); 
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    
+    /* SỬA TẠI ĐÂY: Căn lên đầu trang và cho phép cuộn toàn lớp nền */
+    display: none; /* Sẽ được điều khiển bằng JS (flex) */
+    justify-content: center; 
+    align-items: flex-start; /* Để khung bắt đầu từ trên đỉnh */
+    overflow-y: auto; /* Cho phép lướt cả cái khung kính dài xuống */
+    padding: 60px 0; /* Khoảng cách lề trên và lề dưới cố định */
+    box-sizing: border-box;
+}
+
+#saleListModal .sale-modal-content {
+    background: rgba(255, 255, 255, 0.02);
+    width: 90vw;
+    max-width: 1000px;
+    
+    /* SỬA TẠI ĐÂY: Để height tự động dài ra theo sản phẩm */
+    height: auto; 
+    min-height: 500px; 
+    
+    border-radius: 40px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    flex-direction: column;
+    padding: 50px 30px; 
+    position: relative;
+    box-shadow: 0 40px 100px rgba(0, 0, 0, 0.3);
+    
+    /* Đảm bảo khung không bị cắt cụt */
+    overflow: visible; 
+}
+
+/* NÚT X LĂNG KÍNH TRÒN - SỬA THÀNH FIXED ĐỂ LUÔN THẤY KHI LƯỚT */
+.close-sale {
+    position: fixed; /* Thay absolute bằng fixed để nút đứng yên khi lướt khung */
+    top: 30px;
+    right: 40px;
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    
+    background: rgba(0, 240, 255, 0.2); 
+    border: 2px solid rgba(0, 240, 255, 0.5);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    
+    display: flex;
+    align-items: center; 
+    justify-content: center;
+    font-size: 32px;
+    color: #fff;
+    font-weight: bold;
+    cursor: pointer;
+    
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 10001; /* Phải cao hơn z-index của Modal */
+}
+
+.close-sale:hover {
+    background: rgba(0, 240, 255, 0.8);
+    color: #000;
+    transform: rotate(360deg); 
+    border-color: #fff;
+    box-shadow: 0 0 20px #00f0ff, 0 0 40px rgba(0, 240, 255, 0.4);
+}
+
+/* DANH SÁCH CART SẢN PHẨM - TỰ DO DÀI XUỐNG */
+#sale-items-list {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: auto; /* Để nội dung tự đẩy khung dài ra */
+    overflow: visible; /* Không cuộn riêng bên trong nữa */
+}
+
+/* THÊM THANH CUỘN CHO LỚP NỀN CHÍNH (Tùy chọn cho đẹp) */
+#saleListModal::-webkit-scrollbar {
+    width: 8px;
+}
+#saleListModal::-webkit-scrollbar-thumb {
+    background: #00f0ff;
+    border-radius: 10px;
+}
+#saleListModal::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.2);
+}
+
+/* CART SẢN PHẨM - THIẾT KẾ ĐỂ HOVER VỪA KHÍT */
+.sale-items-row {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    padding: 10px 20px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1); /* Viền mặc định mờ */
+    border-radius: 25px;
+    transition: all 0.4s ease;
+    cursor: pointer;
+    
+    width: 95%; /* Thu hẹp 2 bên một chút để không dính lề khung ngoài */
+    max-width: 900px;
+    box-sizing: border-box; /* Đảm bảo padding không làm tràn khung */
+}
+
+/* HIỆU ỨNG HOVER - VÒNG XANH TỎA SÁNG (GLOW) */
+.sale-items-row:hover {
+    background: rgba(0, 240, 255, 0.08);
+    border-color: #00f0ff; /* Hiện rõ viền xanh Cyan */
+    transform: scale(1.01); /* Nhích nhẹ để tạo chiều sâu */
+    
+    /* Hiệu ứng tỏa sáng Neon */
+    box-shadow: 0 0 25px rgba(0, 240, 255, 0.5), 
+                inset 0 0 10px rgba(0, 240, 255, 0.2);
+}
+
+/* ẢNH SẢN PHẨM */
+.sale-items-row img {
+    width: 120px;
+    height: 120px;
+    border-radius: 18px;
+    object-fit: cover;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* THÔNG TIN VÀ GIÁ */
+.sale-info { flex: 1; }
+.sale-info h4 {
+    font-size: 1.4rem;
+    color: #fff;
+    margin-bottom: 8px;
+}
+
+.current-price {
+    color: #00f0ff;
+    font-size: 1.6rem;
+    font-weight: 900;
+}
+
+/* NÚT MUA */
+.btn-buy-now-quick {
+    background: transparent;
+    color: #00f0ff;
+    border: 1px solid #00f0ff;
+    padding: 12px 25px;
+    border-radius: 15px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.btn-buy-now-quick:hover {
+    background: #00f0ff;
+    color: #000;
+}
+
+
+/* Ẩn thanh cuộn để giao diện sạch sẽ */
+#saleListModal::-webkit-scrollbar { width: 0; }
+/* Thêm vào phần style hiện tại của bạn */
+.price-group {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-top: 5px;
+}
+
+.old-price-text {
+    color: rgba(255, 255, 255, 0.4);
+    text-decoration: line-through;
+    font-size: 1.1rem;
+    font-weight: 400;
+}
+
+/* Đảm bảo danh sách sản phẩm luôn chiếm đủ chiều rộng */
+#sale-items-list {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 0;
+}
+/* Trạng thái mặc định - Nhìn rõ hơn */
+.btn-close-bottom {
+    background: rgba(255, 255, 255, 0.05); /* Cho một chút nền trắng mờ */
+    border: 1px solid rgba(0, 240, 255, 0.3); /* Viền hơi xanh sẵn */
+    color: #ffffff; /* Chữ trắng rõ ràng */
+    padding: 10px 25px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: bold;
+    text-transform: uppercase; /* Cho chữ in hoa nhìn sẽ chuyên nghiệp hơn */
+    letter-spacing: 1px;
+    transition: all 0.3s ease-in-out;
+}
+
+/* Hiệu ứng HOVER - Rực sáng bùng nổ */
+.btn-close-bottom:hover {
+    background: rgba(0, 240, 255, 0.2); /* Nền xanh hiện rõ hơn */
+    color: #ffffff; 
+    border-color: #00f0ff; 
+    
+    /* Đổ bóng 3 lớp để tạo độ tỏa sáng lan tỏa */
+    box-shadow: 0 0 10px #00f0ff, 
+                0 0 20px #00f0ff, 
+                0 0 40px rgba(0, 240, 255, 0.4);
+    
+    /* Làm chữ cũng phát sáng (Glow text) */
+    
+    
+    transform: translateY(-3px) scale(1.05); /* Vừa nhích lên vừa to ra nhẹ */
+}
+
+body {
+    background: #061f25;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: white;
+    margin: 0;
+    padding-bottom: 120px; /* Tránh dính footer fixed */
+    
+}
+
+/* ===== 2. CONTAINER (Đã chỉnh lại để không bị sát biên) ===== */
+.container {
+    max-width: 1200px;
+    width: 95%; /* Đảm bảo không dính sát mép màn hình */
+    margin: 40px auto;
+    position: relative;
+    
+}
+
+/* ===== 3. LIQUID GLASS CORE (Hiệu ứng kính lỏng cực mạnh) ===== */
+.glass {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    
+    /* Viền hắt sáng Liquid: Trên và Trái cực rõ */
+    border-top: 1px solid rgba(255, 255, 255, 0.4);
+    border-left: 1px solid rgba(255, 255, 255, 0.4);
+    
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3),
+                inset 0 0 20px rgba(255, 255, 255, 0.05);
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* ===== 4. HEADER & NAVIGATION (Giữ chi tiết từ bản cũ) ===== */
+.header {
+    padding: 15px 30px;
+    margin-bottom: 20px;
+}
+
+.header-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    background: linear-gradient(to right, #00f0ff, #ad00ff);
+   background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.logo img {
+    height: 45px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.5));
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+.menu {
+    display: flex;
+    gap: 15px;
+}
+
+.menu a {
+    padding: 10px 22px;
+    border-radius: 50px;
+    text-decoration: none;
+    color: rgba(255, 255, 255, 0.8);
+    font-weight: 500;
+    transition: 0.3s;
+    border: 1px solid transparent;
+}
+
+.menu a:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    transform: translateY(-2px);
+}
+
+.menu a.active {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.2);
+    color: #00f0ff;
+}
+
+.search input {
+    padding: 10px 20px;
+    border-radius: 50px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.05);
+    color: white;
+    outline: none;
+    width: 200px;
+    transition: 0.3s;
+}
+
+.search input:focus {
+    width: 250px;
+    background: rgba(255, 255, 255, 0.15);
+    border-color: #00f0ff;
+}
+
+.account {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.account a {
+    color: white;
+    text-decoration: none;
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-weight: 600;
+    transition: 0.3s;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.account a:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(1.05);
+}
+
+/* ===== 5. BANNER SECTION ===== */
+.banner {
+    padding: 100px 40px;
+    text-align: center;
+    margin-bottom: 50px;
+}
+
+.banner h1 {
+    font-size: 56px;
+    font-weight: 800;
+    margin-bottom: 20px;
+    letter-spacing: -1px;
+    background: linear-gradient(to bottom, #fff 30%, #00f0ff);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.banner p {
+    font-size: 20px;
+    opacity: 0.8;
+    margin-bottom: 30px;
+}
+
+.banner-btn {
+    padding: 16px 45px;
+    font-size: 18px;
+    font-weight: 700;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    background: #fff;
+    color: #000;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    transition: 0.4s ease;
+}
+
+.banner-btn:hover {
+    transform: scale(1.1) translateY(-5px);
+    box-shadow: 0 15px 40px rgba(0, 240, 255, 0.4);
+    background: #00f0ff;
+}
+
+/* ===== 6. CATEGORY SECTION ===== */
+.category {
+    padding: 35px;
+    margin-bottom: 50px;
+}
+
+.category h2 {
+    font-size: 28px;
+    margin-bottom: 25px;
+    border-left: 5px solid #00f0ff;
+    padding-left: 15px;
+}
+
+.category-box {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 40px; /* Tạo khoảng cách với hàng sản phẩm bên dưới */
+}
+.category-item {
+    padding: 15px 30px;
+    border-radius: 16px;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.category-item:hover {
+    background: #00f0ff;
+    color: #000;
+    transform: translateY(-5px) scale(1.05);
+    box-shadow: 0 10px 20px rgba(0, 240, 255, 0.3);
+}
+
+/* ===== 7. PRODUCT SYSTEM (4 CỘT CHUẨN) ===== */
+.products, .list-section {
+    padding: 40px;
+    margin-bottom: 50px;
+}
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr); /* Ép về 4 cột */
+    gap: 25px;
+}
+
+.product-card {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+}
+
+.product-card:hover {
+    transform: translateY(-12px);
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.4);
+}
+
+.product-card img {
+    width: 100%;
+    height: 240px;
+    object-fit: cover;
+    border-radius: 18px;
+    margin-bottom: 15px;
+    transition: 0.6s;
+}
+
+.product-card:hover img {
+    transform: scale(1.08);
+}
+
+.product-title {
+    font-size: 19px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #fff;
+}
+
+.product-desc {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.6);
+    margin-bottom: 15px;
+    min-height: 42px;
+}
+
+.price {
+    font-size: 22px;
+    font-weight: 800;
+    color: #00f0ff;
+    margin: auto 0 20px 0;
+    text-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
+}
+
+/* ===== 8. NEON BUTTON SYSTEM (CỰC KỲ CHI TIẾT) ===== */
+.product-buttons, .product-buy-cart {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 10px;
+}
+
+.product-buy-cart {
+    margin-top: 8px;
+    width: 100%;
+}
+
+.product-buttons button, .product-buy-cart button {
+    width: 45px; /* Ép nút thành hình vuông hoặc bo tròn */
+    height: 45px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px; /* Hoặc 50% nếu muốn nút tròn */
+    font-size: 18px; /* Tăng kích thước icon */
+    cursor: pointer;
+    transition: 0.3s all cubic-bezier(0.4, 0, 0.2, 1);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: white;
+}
+
+/* Nút Chi tiết (Xanh Cyan) */
+.btn-detail:hover {
+    color: #00f0ff;
+    border-color: #00f0ff;
+    background: rgba(0, 240, 255, 0.1);
+    box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+    transform: translateY(-3px);
+}
+
+/* Nút Mua ngay - Cam Neon */
+.btn-buy:hover {
+    background: rgba(255, 126, 95, 0.15);
+    border-color: #ff7e5f;
+    color: #ff7e5f;
+    box-shadow: 0 0 15px rgba(255, 126, 95, 0.4);
+}
+
+/* Nút Thêm giỏ - Đỏ Neon */
+.btn-cart:hover {
+    color: #ff3d54;
+    border-color: #ff3d54;
+    background: rgba(255, 61, 84, 0.1);
+    box-shadow: 0 0 15px rgba(255, 61, 84, 0.4);
+    transform: translateY(-3px);
+}
+.product-buttons button:active {
+    transform: scale(0.9);
+}
+
+/* Nút Chi tiết/Xem thêm - Xanh Neon */
+.btn-detail:hover {
+    background: rgba(0, 240, 255, 0.15);
+    border-color: #00f0ff;
+    color: #00f0ff;
+    box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+}
+
+/* Badge HOT */
+.hot-badge {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    background: linear-gradient(135deg, #ff512f, #dd2476);
+    padding: 5px 15px;
+    font-size: 12px;
+    font-weight: 800;
+    border-radius: 50px;
+    z-index: 10;
+    box-shadow: 0 5px 15px rgba(221, 36, 118, 0.4);
+}
+/* Card dành riêng cho hàng Bán Chạy */
+.hot-card {
+    border: 1px solid rgba(255, 0, 85, 0.3) !important; /* Viền đỏ nhạt mờ */
+    position: relative;
+    transition: all 0.4s ease;
+}
+
+.hot-card:hover {
+    border-color: #ff0055 !important;
+    box-shadow: 0 0 30px rgba(255, 0, 85, 0.4), inset 0 0 10px rgba(255, 0, 85, 0.1) !important;
+    transform: translateY(-10px);
+}
+
+/* Hiệu ứng nhấp nháy cho Badge HOT */
+.hot-badge {
+    background: linear-gradient(45deg, #ff0055, #ffb800) !important;
+    box-shadow: 0 0 15px rgba(255, 0, 85, 0.6) !important;
+    animation: pulse-hot 1.5s infinite;
+}
+
+@keyframes pulse-hot {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.1); opacity: 0.8; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+/* Giá tiền đặc biệt cho hàng HOT */
+.hot-price {
+    color: #00f0ff !important;
+    font-size: 1.8rem !important;
+    font-weight: 900 !important;
+    text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+}
+
+/* Card dành riêng cho Sản phẩm nổi bật */
+.featured-card {
+    border: 1px solid rgba(0, 240, 255, 0.3) !important;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.5s ease !important;
+}
+
+/* Hiệu ứng quét sáng khi lướt qua */
+.featured-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -150%;
+    width: 50%; height: 100%;
+    background: linear-gradient(to right, transparent, rgba(0, 240, 255, 0.2), transparent);
+    transform: skewX(-25deg);
+    transition: 0.8s;
+}
+
+.featured-card:hover::before {
+    left: 150%;
+}
+
+.featured-card:hover {
+    border-color: #00f0ff !important;
+    box-shadow: 0 0 30px rgba(0, 240, 255, 0.3) !important;
+    transform: translateY(-5px);
+}
+
+/* Làm giá tiền to và rõ hơn */
+.featured-price {
+    color: #00f0ff !important;
+    font-size: 1.8rem !important;
+    font-weight: 900 !important;
+    text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+}
+/* ===== 9. FILTER SYSTEM ===== */
+/* ===== 9. PRODUCT FILTER (BẢN FIX TRIỆT ĐỂ LỖI DÍNH NÚT & HOVER) ===== */
+.product-filter {
+    display: flex !important;
+    flex-wrap: wrap !important; /* Đảm bảo có thể xuống dòng */
+    gap: 15px !important; /* QUAN TRỌNG: Tạo khoảng cách giữa các nút */
+    margin: 30px 0 !important;
+    padding: 10px 0 !important;
+    justify-content: center !important; /* Căn giữa cho đẹp */
+    border: none !important;
+    background: none !important;
+}
+
+.filter-item {
+    /* Loại bỏ hoàn toàn định dạng nút mặc định */
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+    
+    /* Hiệu ứng Kính lỏng */
+    backdrop-filter: blur(15px) !important;
+    -webkit-backdrop-filter: blur(15px) !important;
+    
+    padding: 12px 28px !important;
+    border-radius: 50px !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    color: rgba(255, 255, 255, 0.8) !important;
+    cursor: pointer !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    
+    /* Viền hắt sáng Liquid */
+    border-top: 1px solid rgba(255, 255, 255, 0.35) !important;
+    border-left: 1px solid rgba(255, 255, 255, 0.35) !important;
+    
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    display: inline-block !important;
+    white-space: nowrap !important;
+}
+
+/* HIỆU ỨNG HOVER (KHI TRỎ CHUỘT VÀO) */
+.filter-item:hover {
+    background: rgba(0, 240, 255, 0.15) !important; /* Nền xanh nhạt mờ */
+    color: #00f0ff !important; /* Chữ chuyển xanh Cyan */
+    border-color: #00f0ff !important; /* Viền xanh Cyan */
+    transform: translateY(-5px) !important;
+    box-shadow: 0 10px 25px rgba(0, 240, 255, 0.3) !important;
+}
+
+/* TRẠNG THÁI ĐANG CHỌN (ACTIVE) */
+.filter-item.active {
+    background: linear-gradient(135deg, #00f0ff, #0072ff) !important;
+    color: #fff !important;
+    border: none !important;
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.6) !important;
+    transform: translateY(-2px) scale(1.05) !important;
+}
+
+/* Hiệu ứng khi nhấn giữ chuột */
+.filter-item:active {
+    transform: scale(0.95) !important;
+}
+.new-badge {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    background: linear-gradient(45deg, #00ff88, #00ffcc) !important;
+    color: #000 !important;
+    padding: 5px 15px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    box-shadow: 0 0 15px rgba(0, 255, 136, 0.5);
+    z-index: 10;
+}
+.new-product-card {
+    border: 1px solid rgba(0, 255, 136, 0.2) !important;
+}
+
+.new-product-card:hover {
+    border-color: #00ff88 !important;
+    box-shadow: 0 0 25px rgba(0, 255, 136, 0.3) !important;
+}
+/* ===== 10. ABOUT US (Grid chi tiết) ===== */
+/* ===== 10. ABOUT US (Giao diện Liquid Glass Nâng cao) ===== */
+.about {
+    padding: 60px 40px;
+    margin-top: 80px;
+    position: relative;
+    overflow: hidden;
+}
+
+.about-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 60px;
+    align-items: center;
+}
+
+/* Cột bên trái: Text */
+.about-text {
+    text-align: left;
+}
+
+.about-text h2 {
+    font-size: 42px;
+    font-weight: 800;
+    margin-bottom: 25px;
+    background: linear-gradient(to right, #00f0ff, #0072ff);
+    
+    /* 1. Dòng tiêu chuẩn giúp hết bị gạch vàng */
+    background-clip: text; 
+    
+    /* 2. Dòng hỗ trợ các trình duyệt Webkit (Chrome, Safari, Edge) */
+    -webkit-background-clip: text; 
+    
+    /* 3. Bắt buộc để lộ lớp màu gradient bên dưới */
+    -webkit-text-fill-color: transparent; 
+    
+    text-transform: uppercase;
+}
+
+.about-text p {
+    font-size: 18px;
+    line-height: 1.8;
+    margin-bottom: 25px;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.about-text strong {
+    color: #00f0ff;
+    font-weight: 700;
+}
+
+/* Nút khám phá có hiệu ứng quét sáng */
+.about-btn {
+    position: relative;
+    padding: 15px 40px;
+    border-radius: 50px;
+    border: none;
+    background: linear-gradient(135deg, #00f0ff, #0072ff);
+    color: white;
+    font-size: 16px;
+    font-weight: 800;
+    text-transform: uppercase;
+    cursor: pointer;
+    overflow: hidden;
+    transition: 0.4s;
+    box-shadow: 0 10px 20px rgba(0, 240, 255, 0.3);
+}
+
+.about-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    transition: 0.5s;
+}
+
+.about-btn:hover {
+    transform: translateY(-5px) scale(1.05);
+    box-shadow: 0 15px 30px rgba(0, 240, 255, 0.5);
+}
+
+.about-btn:hover::before {
+    left: 100%;
+}
+
+/* Cột bên phải: Stats (Các khối pha lê) */
+.about-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.stat {
+    padding: 25px;
+    text-align: center;
+    position: relative;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Hiệu ứng hắt sáng mạnh cho các khối Stats */
+.stat.glass {
+    background: rgba(255, 255, 255, 0.05);
+    border-top: 1px solid rgba(255, 255, 255, 0.4);
+    border-left: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+.stat:hover {
+    transform: translateX(-15px) scale(1.05); /* Bay ngang sang trái một chút */
+    background: rgba(255, 255, 255, 0.1);
+    border-color: #00f0ff;
+}
+
+.stat h3 {
+    font-size: 36px;
+    font-weight: 800;
+    color: #00f0ff;
+    margin-bottom: 5px;
+    text-shadow: 0 0 15px rgba(0, 240, 255, 0.5);
+}
+
+.stat p {
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+/* Hiệu ứng click cho Stat */
+.stat:active {
+    transform: scale(0.95);
+}
+
+/* ===== 11. BLOG & FEEDBACK (Liquid Glass Advanced) ===== */
+.blog-section, .review-section {
+    padding: 60px 40px;
+    margin-top: 50px;
+}
+
+.blog-grid, .review-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+    margin-top: 35px;
+}
+
+/* Base Card Style cho cả Blog và Review */
+.blog-card, .review-card {
+    position: relative;
+    border-radius: 24px;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    
+    /* Viền hắt sáng Liquid đặc trưng */
+    border-top: 1px solid rgba(255, 255, 255, 0.4) !important;
+    border-left: 1px solid rgba(255, 255, 255, 0.4) !important;
+}
+
+.blog-card:hover, .review-card:hover {
+    transform: translateY(-12px);
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    border-color: rgba(0, 240, 255, 0.4) !important;
+}
+
+/* --- BLOG SPECIFIC --- */
+.blog-card {
+    overflow: hidden;
+    padding: 0 !important; /* Để ảnh sát mép kính */
+}
+
+.blog-card img {
+    width: 100%;
+    height: 230px;
+    object-fit: cover;
+    transition: 0.6s ease;
+    filter: brightness(0.9);
+}
+/* Thêm vào phần .blog-card img */
+.blog-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 230px; /* Bằng chiều cao ảnh */
+    background: linear-gradient(to bottom, transparent, rgba(0,0,0,0.4));
+    opacity: 0;
+    transition: 0.4s;
+}
+
+.blog-card:hover::after {
+    opacity: 1;
+}
+
+.blog-card:hover img {
+    transform: scale(1.1);
+    filter: brightness(1.1);
+}
+
+.blog-content {
+    padding: 25px;
+}
+
+.blog-content h3 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: #fff;
+}
+
+.blog-btn {
+    all: unset;
+    display: inline-block;
+    padding: 10px 25px;
+    border-radius: 50px;
+    border: 1px solid rgba(0, 240, 255, 0.4);
+    background: rgba(0, 240, 255, 0.05);
+    color: #00f0ff;
+    font-weight: 700;
+    font-size: 13px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: 0.3s;
+    margin-top: 20px
+}
+
+.blog-btn:hover {
+    background: #00f0ff;
+    color: #000;
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.5);
+}
+
+
+/* --- REVIEW SPECIFIC --- */
+.review-card {
+    padding: 30px !important;
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.review-top {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.review-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: 2px solid #00f0ff;
+    padding: 2px;
+    object-fit: cover;
+    box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+}
+
+.review-info h4 {
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.stars {
+    color: #ffd700;
+    font-size: 12px;
+    margin-top: 4px;
+    text-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
+}
+
+.review-card p {
+    font-style: italic;
+    color: rgba(255, 255, 255, 0.8);
+    line-height: 1.6;
+}
+
+/* ===== 12. FOOTER (Đầy đủ hàng cột) ===== */
+.footer-mini {
+    margin-top: 100px;
+    padding: 40px 0;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.footer-row1 {
+    max-width: 1200px;
+    margin: auto;
+    padding: 0 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.footer-row2 {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    margin-top: 30px;
+}
+
+.footer-row2 img {
+    width: 26px;
+    height: 26px;
+    filter: brightness(0) invert(1);
+    transition: 0.3s;
+    opacity: 0.7;
+}
+
+.footer-row2 img:hover {
+    transform: translateY(-5px);
+    opacity: 1;
+}
+
+/* ===== 13. RESPONSIVE (Cho các thiết bị) ===== */
+@media (max-width: 1024px) {
+    .product-grid { grid-template-columns: repeat(3, 1fr); }
+    .container { width: 95%; }
+}
+
+@media (max-width: 768px) {
+    .product-grid { grid-template-columns: repeat(2, 1fr); }
+    .about-grid { grid-template-columns: 1fr; }
+    .blog-grid, .review-grid { grid-template-columns: 1fr; }
+}
+
+.products h2 {
+    font-size: 28px;
+    font-weight: 800;
+    color: white;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    
+    /* Khoảng cách quan trọng */
+    margin-top: 15px;    /* Đẩy tiêu đề xuống từ mép trên khung kính */
+    margin-bottom: 45px; /* Đẩy lưới sản phẩm xuống dưới, tạo khoảng trống */
+    
+    /* Hiệu ứng trang trí đồng bộ Liquid Glass */
+    border-left: 5px solid #00f0ff;
+    padding-left: 15px;
+    text-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+}
+
+/* Đảm bảo Grid sản phẩm không bị dính */
+.products .product-grid {
+    margin-top: 10px;
+}
+/* POPU LĂNG KÍNH HIỆN GIỮA*/
+:root { --neon-cyan: #00f0ff; }
+
+    /* Lớp nền tối mờ */
+    .glass-overlay {
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        backdrop-filter: blur(15px);
+        z-index: 9999;
+        display: none; /* Ẩn khi chưa bấm */
+        justify-content: center;
+        align-items: center;
+        animation: fadeIn 0.3s ease;
+    }
+
+    /* Khung kính lăng kính */
+    .glass-popup-container {
+        width: 850px;
+        max-height: 85vh;
+        background: rgba(255, 255, 255, 0.07);
+        border-radius: 35px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+        
+    }
+
+    /* Ẩn thanh cuộn vật lý */
+    .popup-inner-scroll {
+        padding: 40px;
+        max-height: 85vh;
+        overflow-y: auto;
+        scrollbar-width: none; /* Firefox */
+    }
+    .popup-inner-scroll::-webkit-scrollbar { display: none; } /* Chrome/Safari */
+
+    .popup-content-layout { display: flex; gap: 35px; }
+    .product-visual { flex: 1; }
+    .product-visual img { width: 100%; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); }
+
+    .product-details { flex: 1.2; color: #fff; }
+    .product-details h2 { font-size: 26px; text-transform: uppercase; margin-bottom: 10px; }
+    .price-tag { font-size: 22px; color: var(--neon-cyan); font-weight: bold; margin-bottom: 20px; }
+
+    .detail-section p { font-size: 14px; line-height: 1.5; color: rgba(255,255,255,0.7); margin-bottom: 20px; }
+
+   .selection-grid { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: flex-end; 
+    gap: 20px; 
+    margin-bottom: 35px;
+    padding-top: 25px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1); /* Thêm đường kẻ mờ cho sang */
+}
+    .select-box select, .select-box input {
+        width: 100%; padding: 10px; border-radius: 10px; flex: 1;height: 45px;
+        background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+        color: #fff; outline: none;
+    }
+    .select-box { 
+    flex: 1; /* Chia đều 3 cột bằng nhau */
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.select-box select:focus {
+    border-color: var(--neon-cyan);
+    background: rgba(255, 255, 255, 0.12);
+}
+    /* Nút bấm chuẩn Liquid */
+    .btn-main-action {
+        width: 100%; padding: 16px; border-radius: 15px;
+        border: 1px solid var(--neon-cyan); background: transparent;
+        color: #fff; font-weight: bold; cursor: pointer; transition: 0.3s;
+    }
+    .btn-main-action:hover {
+        background: var(--neon-cyan); color: #061f25;
+        box-shadow: 0 0 20px var(--neon-cyan);
+    }
+
+    .close-popup {
+        position: absolute; top: 20px; right: 25px;
+        background: none; border: none; color: #fff;
+        font-size: 30px; cursor: pointer; z-index: 10;
+    }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  /*popu đọc thêm*/
+  /* Lớp nền mờ toàn màn hình */
+/* Lớp nền mờ toàn màn hình - Chuyển sang chế độ cuộn tự do */
+#blogModal {
+    display: none;
+    position: fixed;
+    z-index: 99999;
+    left: 0; top: 0;
+    width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(15px);
+    
+    /* QUAN TRỌNG: Cho phép cuộn cả lớp nền mờ */
+    overflow-y: auto; 
+    padding: 60px 0; /* Khoảng cách trên dưới để lướt thấy mép khung kính */
+}
+
+/* Khung nội dung - Tự dãn dài theo bài viết */
+.blog-modal-content {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    
+    /* Thêm viền hắt sáng Liquid giống các card sản phẩm của bạn */
+    border-top: 1px solid rgba(255, 255, 255, 0.4) !important;
+    border-left: 1px solid rgba(255, 255, 255, 0.4) !important;
+    
+    width: 90%;
+    max-width: 800px;
+    margin: 0 auto; /* Căn giữa khung kính theo chiều ngang */
+    border-radius: 30px;
+    padding: 40px;
+    position: relative;
+    color: #fff;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+    
+    /* XÓA max-height và overflow-y cũ, thay bằng: */
+    height: auto; 
+    overflow: visible; 
+}
+
+/* Nút đóng X rực sáng */
+.close-blog {
+    position: absolute;
+    top: 20px; right: 25px;
+    font-size: 30px;
+    color: #00f0ff;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.close-blog:hover { transform: rotate(90deg); color: #ff0055; }
+
+/* Định dạng nút đóng chính */
+.close-blog {
+    all: unset; /* Loại bỏ định dạng button mặc định */
+    position: absolute;
+    top: 25px;
+    right: 25px;
+    cursor: pointer;
+    z-index: 10;
+}
+
+/* Tạo vòng tròn neon bao quanh */
+.close-circle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    /* Nền màu xanh Cyan mờ đúng ý bạn */
+    background: rgba(0, 240, 255, 0.2); 
+    border: 1.5px solid #00f0ff;
+    color: #00f0ff;
+    font-size: 24px;
+    line-height: 0;
+    transition: 0.3s all cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+    padding-bottom: 4px; /* Nhích dấu X lên chút cho cân tâm */
+}
+
+/* Hiệu ứng khi lướt chuột vào: Xoay và đổi màu */
+.close-blog:hover .close-circle {
+    background: #ff0055; /* Đổi nền sang hồng Đỏ */
+    border-color: #ff0055; /* Đổi viền sang hồng Đỏ */
+    color: #fff; /* Dấu X chuyển sang trắng */
+    transform: rotate(90deg); /* Xoay nhẹ tạo cảm giác động */
+    box-shadow: 0 0 20px rgba(255, 0, 85, 0.6); /* Tỏa sáng mạnh hơn */
+}

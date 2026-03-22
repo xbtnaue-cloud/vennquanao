@@ -1,0 +1,395 @@
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8"%>
+<%
+String role = (String)session.getAttribute("role");
+String uri = request.getRequestURI();
+
+if(role != null){
+    role = role.trim().toLowerCase();
+}
+%>
+<style>
+
+/* SCROLL ẨN THANH CUỘN */
+
+html, body{
+    height:100%;
+    overflow-y:scroll;
+    scrollbar-width:none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar{
+    display:none;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+
+    position:fixed;
+    top:0;
+    left:0;
+
+    width:240px;
+    height:100vh;
+
+    padding:25px 18px 80px 18px;
+
+    background:rgba(255,255,255,0.05);
+    backdrop-filter:blur(20px);
+
+    border-right:1px solid rgba(255,255,255,0.2);
+
+    overflow-y:auto;
+
+    scrollbar-width:none;
+
+}
+
+/* ẩn scrollbar sidebar */
+
+.sidebar::-webkit-scrollbar{
+    display:none;
+}
+
+/* title */
+
+.sidebar h3{
+
+    color:white;
+    font-size:18px;
+    margin-bottom:20px;
+
+}
+
+/* list */
+
+.sidebar ul{
+    list-style:none;
+    padding:0;
+    margin:0;
+}
+
+/* title group */
+
+.menu-title{
+
+    font-size:11px;
+    color:rgba(255,255,255,0.6);
+
+    margin:18px 0 6px 6px;
+
+    letter-spacing:1px;
+
+}
+
+/* item */
+
+.sidebar li{
+    margin-bottom:10px;
+}
+
+/* LIQUID GLASS BUTTON */
+
+.sidebar a{
+
+    display:block;
+
+    padding:12px 16px;
+
+    border-radius:18px;
+
+    text-decoration:none;
+
+    color:white;
+
+    font-size:14px;
+
+    background:rgba(255,255,255,0.08);
+
+    backdrop-filter:blur(10px);
+
+    border:1px solid rgba(255,255,255,0.15);
+
+    transition:0.25s;
+
+    box-shadow:
+        inset 0 1px 1px rgba(255,255,255,0.4),
+        0 4px 12px rgba(0,0,0,0.4);
+
+}
+
+/* hover */
+
+.sidebar a:hover{
+
+    background:rgba(255,255,255,0.18);
+
+    transform:translateX(4px);
+
+}
+
+/* ACTIVE */
+
+.sidebar a.active{
+
+    background:rgba(255,255,255,0.25);
+
+    border:1px solid rgba(255,255,255,0.5);
+
+    box-shadow:
+        0 0 15px rgba(255,255,255,0.2),
+        inset 0 1px 1px rgba(255,255,255,0.7);
+
+}
+
+/* LOGOUT BUTTON */
+
+.logout-btn{
+
+    background:linear-gradient(
+        135deg,
+        rgba(255,60,60,0.7),
+        rgba(200,0,0,0.55)
+    ) !important;
+
+    border:1px solid rgba(255,120,120,0.8);
+
+    color:white;
+
+    backdrop-filter:blur(12px);
+
+    box-shadow:
+        inset 0 2px 3px rgba(255,255,255,0.35),
+        0 6px 15px rgba(255,0,0,0.35);
+
+}
+
+.logout-btn:hover{
+
+    background:linear-gradient(
+        135deg,
+        rgba(255,80,80,0.9),
+        rgba(220,0,0,0.7)
+    ) !important;
+
+    transform:translateX(4px);
+
+}
+/* USER GLASS */
+
+.user-glass{
+
+    margin:10px 0 20px 0;
+    padding:12px;
+
+    border-radius:16px;
+
+    background:rgba(255,255,255,0.08);
+
+    backdrop-filter:blur(15px);
+
+    border:1px solid rgba(255,255,255,0.3);
+
+    box-shadow:
+        inset 0 1px 2px rgba(255,255,255,0.5),
+        0 8px 20px rgba(0,0,0,0.4);
+
+    font-size:13px;
+
+}
+
+/* hiệu ứng lăng kính */
+
+.user-glass::before{
+
+    content:"";
+
+    position:absolute;
+
+    inset:0;
+
+    border-radius:16px;
+
+    background:linear-gradient(
+        120deg,
+        rgba(255,255,255,0.5),
+        rgba(255,255,255,0.05),
+        rgba(255,255,255,0.4)
+    );
+
+    opacity:0.25;
+
+    pointer-events:none;
+
+}
+
+.user-name{
+    margin-bottom:4px;
+}
+
+.user-role{
+    color:#9be7ff;
+    font-weight:500;
+}
+</style>
+
+
+
+
+<div class="sidebar">
+
+<h3>️MENU HỆ THỐNG️</h3>
+<div class="user-glass">
+    <div class="user-name">
+        User: <%=session.getAttribute("username")%>
+    </div>
+
+    <div class="user-role">
+        Role: <%=session.getAttribute("role")%>
+    </div>
+</div>
+<ul>
+
+<li>
+<a href="dashboard.jsp" class="<%= uri.contains("dashboard")?"active":"" %>">
+Dashboard
+</a>
+</li>
+
+
+<% if("admin".equals(role) || "manager".equals(role)){ %>
+<li class="menu-title">SẢN PHẨM</li>
+
+<li>
+<a href="danhmuc.jsp" class="<%= uri.contains("danhmuc")?"active":"" %>">
+Danh mục
+</a>
+</li>
+
+<li>
+<a href="products.jsp" class="<%= uri.contains("products")?"active":"" %>">
+Sản phẩm
+</a>
+</li>
+
+<li>
+<a href="product_detail.jsp" class="<%= uri.contains("product_detail")?"active":"" %>">
+Chi tiết sản phẩm
+</a>
+</li>
+
+<li>
+<a href="size.jsp" class="<%= uri.contains("size")?"active":"" %>">
+Size
+</a>
+</li>
+
+<li>
+<a href="mau.jsp" class="<%= uri.contains("mau")?"active":"" %>">
+Màu sắc
+</a>
+</li>
+
+<% } %>
+
+
+<li class="menu-title">ĐƠN HÀNG</li>
+
+<li>
+<a href="orders.jsp" class="<%= uri.contains("orders")?"active":"" %>">
+Đơn hàng
+</a>
+</li>
+
+<li>
+<a href="order_detail.jsp" class="<%= uri.contains("order_detail")?"active":"" %>">
+Chi tiết đơn
+</a>
+</li>
+
+<li>
+<a href="cart.jsp" class="<%= uri.contains("cart")?"active":"" %>">
+Giỏ hàng
+</a>
+</li>
+<li>
+    <a href="admin_promos.jsp" class="<%= uri.contains("admin_promos")?"active":"" %>">
+        Quản lý Mã giảm giá
+    </a>
+</li>
+
+
+<li class="menu-title">KHÁCH HÀNG</li>
+
+<li>
+<a href="customers.jsp" class="<%= uri.contains("customers")?"active":"" %>">
+Tài Khoản Khách Hàng
+</a>
+</li>
+
+
+<% if("admin".equals(role)){ %>
+
+<li class="menu-title">HỆ THỐNG</li>
+
+<li>
+<a href="statistics.jsp" class="<%= uri.contains("statistics")?"active":"" %>">
+Thống kê
+</a>
+</li>
+
+<li>
+<a href="revenue.jsp" class="<%= uri.contains("revenue")?"active":"" %>">
+Doanh thu
+</a>
+</li>
+
+<li>
+<a href="users.jsp" class="<%= uri.contains("users")?"active":"" %>">
+Phân quyền
+</a>
+</li>
+
+<% } %>
+
+
+<li style="margin-top:15px;">
+<a href="../LogoutServlet" class="logout-btn">
+Đăng xuất
+</a>
+</li>
+
+<li style="height:150px;"></li>
+
+</ul>
+
+</div>
+<script>
+
+// lưu vị trí scroll khi click menu
+
+document.querySelectorAll(".sidebar a").forEach(link=>{
+    link.addEventListener("click",function(){
+
+        const sidebar=document.querySelector(".sidebar");
+        localStorage.setItem("menuScroll", sidebar.scrollTop);
+
+    });
+});
+
+
+// khi load trang -> khôi phục vị trí scroll
+
+window.addEventListener("load",function(){
+
+    const sidebar=document.querySelector(".sidebar");
+    const scroll=localStorage.getItem("menuScroll");
+
+    if(scroll){
+        sidebar.scrollTop = scroll;
+    }
+
+});
+
+</script>
