@@ -352,35 +352,41 @@ html::-webkit-scrollbar{
     </div>
     
     <div class="product-grid">
-        <div class="product-card trending-card" data-cat="hoodie">
-    <img src="img/hoodie.jpg" alt="Áo Hoodie">
+        <div class="product-card trending-card" data-id="17" data-cat="hoodie">
+    <img src="images/aothunbasic.jpg" alt="Áo Hoodie Basic">
+    
     <h3>Áo Hoodie Basic</h3>
     <p>Form rộng streetwear</p>
     <div class="price">299.000đ</div>
+
     <div class="btn-group">
         <button class="btn-glass btn-cart" 
-            onclick="openModal('cart', 'Áo Hoodie Basic', '299.000đ', 'img/hoodie.jpg', 'Form rộng streetwear')">
+            onclick="openModal('cart', 17, 'Áo Hoodie Basic', '299.000đ', 'images/aothunbasic.jpg')">
             <i class="fas fa-cart-plus"></i> Thêm giỏ
         </button>
+        
         <button class="btn-glass btn-buy" 
-            onclick="openModal('buy', 'Áo Hoodie Basic', '299.000đ', 'img/hoodie.jpg', 'Form rộng streetwear')">
+            onclick="openModal('buy', 17, 'Áo Hoodie Basic', '299.000đ', 'images/aothunbasic.jpg')">
             <i class="fas fa-bolt"></i> Mua ngay
         </button>
     </div>
 </div>
 
-<div class="product-card trending-card" data-cat="t-shirt">
-    <img src="img/aothun.jpg" alt="Áo Thun">
+<div class="product-card trending-card" data-id="37" data-cat="t-shirt">
+    <img src="images/aothunoversize.jpg" alt="Áo Thun Oversize">
+    
     <h3>Áo Thun Oversize</h3>
     <p>Cotton thoáng mát</p>
     <div class="price">199.000đ</div>
+
     <div class="btn-group">
         <button class="btn-glass btn-cart" 
-            onclick="openModal('cart', 'Áo Thun Oversize', '199.000đ', 'img/aothun.jpg', 'Cotton thoáng mát')">
+            onclick="openModal('cart', 37, 'Áo Thun Oversize', '199.000đ', 'img/aothunoversize.jpg', 'Cotton thoáng mát')">
             <i class="fas fa-cart-plus"></i> Thêm giỏ
         </button>
+        
         <button class="btn-glass btn-buy" 
-            onclick="openModal('buy', 'Áo Thun Oversize', '199.000đ', 'img/aothun.jpg', 'Cotton thoáng mát')">
+            onclick="openModal('buy', 37, 'Áo Thun Oversize', '199.000đ', 'img/aothunoversize.jpg', 'Cotton thoáng mát')">
             <i class="fas fa-bolt"></i> Mua ngay
         </button>
     </div>
@@ -396,24 +402,71 @@ html::-webkit-scrollbar{
     </div>
     
     <div class="product-grid">
-       <div class="product-card glass product-item new-product-card" data-category="ao-thun">
+       <div class="product-card glass product-item new-product-card" data-id="58" data-category="ao-thun">
     <div class="new-badge">NEW</div>
-    <img src="img/polo.jpg" alt="Áo Polo">
+    
+    <img src="images/aopolotaidai.jpg" alt="Áo Polo Basic">
+    
     <h3>Áo Polo Basic</h3>
     <p>Phong cách trẻ trung</p>
     <div class="price">259.000đ</div>
+
     <div class="btn-group">
         <button class="btn-glass btn-cart" 
-            onclick="openModal('cart', 'Áo Polo Basic', '259.000đ', 'img/polo.jpg', 'Phong cách trẻ trung')">
+            onclick="openModal('cart', 58, 'Áo Polo Basic', '259.000đ', 'img/aopolotaidai.jpg', 'Phong cách trẻ trung')">
             <i class="fas fa-cart-plus"></i> Thêm giỏ
         </button>
+        
         <button class="btn-glass btn-buy" 
-            onclick="openModal('buy', 'Áo Polo Basic', '259.000đ', 'img/polo.jpg', 'Phong cách trẻ trung')">
+            onclick="openModal('buy', 58, 'Áo Polo Basic', '259.000đ', 'img/aopolotaidai.jpg', 'Phong cách trẻ trung')">
             <i class="fas fa-bolt"></i> Mua ngay
         </button>
     </div>
 </div>
+
+<div class="product-card glass product-item new-product-card" data-id="55" data-category="ao-thun">
+    <div class="new-badge">NEW</div>
+    
+    <img src="images/aothunacid.jpg" alt="Áo Thun Acid Wash">
+    
+    <h3>Áo Thun Acid Wash</h3>
+    <p>Hiệu ứng loang màu độc bản, 100% cotton định lượng 250gsm.</p>
+    <div class="price">280.000đ</div>
+
+    <div class="btn-group">
+        <button class="btn-glass btn-cart" onclick="openModal('cart', 55)">
+            <i class="fas fa-cart-plus"></i> Thêm giỏ
+        </button>
+        
+        <button class="btn-glass btn-buy" onclick="openModal('buy', 55)">
+            <i class="fas fa-bolt"></i> Mua ngay
+        </button>
     </div>
+</div>
+
+<div class="product-card glass product-item new-product-card" data-id="59" data-category="hoodie">
+    <div class="new-badge">NEW</div>
+    
+    <img src="images/aohoodiezip.jpg" alt="Áo Hoodie Zip Cyber">
+    
+    <h3>Áo Hoodie Zip Cyber</h3>
+    <p>Đẹp quá đi thôi, mua ngay! Thiết kế tương lai, chất liệu cao cấp.</p>
+    <div class="price">450.000đ</div>
+
+    <div class="btn-group">
+        <button class="btn-glass btn-cart" onclick="openModal('cart', 40)">
+            <i class="fas fa-cart-plus"></i> Thêm giỏ
+        </button>
+        
+        <button class="btn-glass btn-buy" onclick="openModal('buy', 40)">
+            <i class="fas fa-bolt"></i> Mua ngay
+        </button>
+    </div>
+</div>
+
+    </div>
+
+
 
 </div>
 

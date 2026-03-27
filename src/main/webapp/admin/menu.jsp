@@ -1,11 +1,21 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8"%>
 <%
-String role = (String)session.getAttribute("role");
-String uri = request.getRequestURI();
+    // 1. KIỂM TRA ĐĂNG NHẬP NGAY LẬP TỨC
+    // Dùng biến "username" vì trong LoginServlet ní đặt tên như vậy
+    if (session == null || session.getAttribute("username") == null) {
+        // Nếu không có session, "đá" về trang đăng nhập
+        // Lưu ý: Nếu file này nằm trong thư mục admin, hãy dùng "loginAdmin.jsp"
+        response.sendRedirect("loginAdmin.jsp");
+        return; // Dừng mọi mã lệnh phía dưới, không cho hiện User: null nữa
+    }
 
-if(role != null){
-    role = role.trim().toLowerCase();
-}
+    // 2. Nếu có session thì mới lấy role và uri để hiện menu
+    String role = (String)session.getAttribute("role");
+    String uri = request.getRequestURI();
+
+    if(role != null){
+        role = role.trim().toLowerCase();
+    }
 %>
 <style>
 
@@ -313,11 +323,6 @@ Chi tiết đơn
 Giỏ hàng
 </a>
 </li>
-<li>
-    <a href="admin_promos.jsp" class="<%= uri.contains("admin_promos")?"active":"" %>">
-        Quản lý Mã giảm giá
-    </a>
-</li>
 
 
 <li class="menu-title">KHÁCH HÀNG</li>
@@ -327,7 +332,11 @@ Giỏ hàng
 Tài Khoản Khách Hàng
 </a>
 </li>
-
+<li>
+    <a href="admin_contact.jsp" class="<%= uri.contains("admin_contact") ? "active":"" %>">
+        <i class="fas fa-envelope-open-text"></i> Tin nhắn liên hệ
+    </a>
+</li>
 
 <% if("admin".equals(role)){ %>
 
@@ -344,6 +353,13 @@ Thống kê
 Doanh thu
 </a>
 </li>
+
+<li>
+    <a href="admin_promos.jsp" class="<%= uri.contains("admin_promos")?"active":"" %>">
+        Quản lý Mã giảm giá
+    </a>
+</li>
+
 
 <li>
 <a href="users.jsp" class="<%= uri.contains("users")?"active":"" %>">
@@ -366,30 +382,33 @@ Phân quyền
 
 </div>
 <script>
-
-// lưu vị trí scroll khi click menu
-
-document.querySelectorAll(".sidebar a").forEach(link=>{
-    link.addEventListener("click",function(){
-
-        const sidebar=document.querySelector(".sidebar");
-        localStorage.setItem("menuScroll", sidebar.scrollTop);
-
+// 1. Lưu vị trí ngay khi click
+document.querySelectorAll(".sidebar a").forEach(link => {
+    link.addEventListener("click", function() {
+        const sidebar = document.querySelector(".sidebar");
+        if (sidebar) {
+            // Lưu chính xác số pixel thanh cuộn đang đứng
+            localStorage.setItem("sidebar_scroll", sidebar.scrollTop);
+        }
     });
 });
 
+// 2. Ép nó đứng im khi trang vừa load xong
+document.addEventListener("DOMContentLoaded", function() {
+    const sidebar = document.querySelector(".sidebar");
+    const savedPos = localStorage.getItem("sidebar_scroll");
 
-// khi load trang -> khôi phục vị trí scroll
-
-window.addEventListener("load",function(){
-
-    const sidebar=document.querySelector(".sidebar");
-    const scroll=localStorage.getItem("menuScroll");
-
-    if(scroll){
-        sidebar.scrollTop = scroll;
+    if (sidebar && savedPos !== null) {
+        // Ép thanh cuộn nhảy về đúng vị trí cũ ngay lập tức (không dùng hiệu ứng smooth để tránh bị nhảy)
+        sidebar.scrollTo(0, savedPos);
     }
-
 });
 
+// 3. Xóa bộ nhớ khi nhấn Đăng xuất để lần sau đăng nhập nó về đầu trang
+const logoutBtn = document.querySelector(".logout-btn");
+if (logoutBtn) {
+    logoutBtn.addEventListener("click", () => {
+        localStorage.removeItem("sidebar_scroll");
+    });
+}
 </script>

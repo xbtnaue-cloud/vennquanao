@@ -798,7 +798,7 @@ body {
             <p style="color:var(--t2);font-size:14px;line-height:1.6;margin-bottom:20px;">
                 Đăng xuất khỏi tài khoản trên thiết bị này.
             </p>
-            <a href="LogoutServlet" class="btn-logout">
+            <a href="LogoutServletkhachhang" class="btn-logout">
                 <i class="fas fa-sign-out-alt"></i>Đăng xuất
             </a>
         </div>

@@ -55,14 +55,32 @@
     }
 
     /* Khung Logo */
-    .glass-navbar .logo img {
-        height: 45px;
-        object-fit: contain;
-        transition: transform 0.3s;
-    }
-    .glass-navbar .logo img:hover {
-        transform: scale(1.05);
-    }
+    /* Khung Logo - Cập nhật để hình ảnh thành hình tròn */
+.glass-navbar .logo a {
+    display: flex; /* Căn giữa ảnh bên trong thẻ a */
+    align-items: center;
+    justify-content: center;
+    width: 45px;  /* Khóa cứng chiều rộng bằng chiều cao */
+    height: 45px; /* Khóa cứng chiều cao */
+    border-radius: 50%; /* Tạo khung tròn tuyệt đối */
+    overflow: hidden; /* Cắt bỏ phần ảnh thừa ra ngoài khung tròn */
+    border: 2px solid rgba(255, 255, 255, 0.2); /* Thêm viền mờ cho đẹp (tùy chọn) */
+    transition: transform 0.3s, box-shadow 0.3s;
+    background: #fff; /* Thêm nền trắng nếu logo gốc có nền trong suốt và bạn muốn nó nổi bật */
+}
+
+.glass-navbar .logo img {
+    width: 100%; /* Ảnh chiếm hết chiều rộng khung */
+    height: 100%; /* Ảnh chiếm hết chiều cao khung */
+    object-fit: cover; /* Quan trọng: Ảnh sẽ tự trải đều và cắt cúp để vừa khung tròn mà không bị méo */
+}
+
+/* Hiệu ứng hover cho cả khung tròn */
+.glass-navbar .logo a:hover {
+    transform: scale(1.1) rotate(5deg); /* Phóng to và xoay nhẹ cho "chất" */
+    box-shadow: 0 0 15px rgba(0, 240, 255, 0.5); /* Đổ bóng neon xanh */
+    border-color: #00f0ff; /* Viền sáng lên màu neon */
+}
 
     /* Các link menu */
     .glass-navbar .menu {
@@ -404,7 +422,7 @@
         
         <div class="logo">
             <a href="index.jsp">
-                <img src="img/logo.png" alt="Logo">
+                <img src="images/logo1.jpg" alt="Logo">
             </a>
         </div>
 

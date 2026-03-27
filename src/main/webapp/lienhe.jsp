@@ -195,8 +195,7 @@ textarea.glass-input {
     transition: all 0.3s ease;
     display: flex;
     justify-content: center;
-    align-items: center;
-    gap: 10px;
+    align-items: center; gap: 10px;
 }
 
 .btn-submit:hover {
@@ -314,7 +313,26 @@ textarea.glass-input {
     border-top: 1px solid rgba(255, 255, 255, 0.1);
     padding-top: 15px;
 }
+
+/* --- THÊM CSS THÔNG BÁO NEON Ở ĐÂY --- */
+#neonToast {
+    position: fixed; top: -100px; left: 50%; transform: translateX(-50%);
+    z-index: 10000; padding: 20px 40px; border-radius: 20px;
+    background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(20px);
+    border: 1px solid #00f0ff; color: #fff; display: flex; align-items: center; gap: 15px;
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.4), inset 0 0 10px rgba(0, 240, 255, 0.2);
+    transition: top 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+#neonToast.active { top: 40px; }
+#neonToast i { font-size: 24px; color: #00f0ff; text-shadow: 0 0 10px #00f0ff; }
 </style>
+
+<body>
+
+<div id="neonToast">
+    <i class="fas fa-check-circle"></i>
+    <div style="font-weight: 600; letter-spacing: 0.5px;" id="toastMsg">Gửi thành công rồi má ơi!</div>
+</div>
 
 <div class="contact-page">
 
@@ -363,18 +381,18 @@ textarea.glass-input {
 
         <div class="glass-panel contact-form">
             <h2>Gửi tin nhắn cho VennShop</h2>
-            <form action="#" method="POST">
+            <form action="${pageContext.request.contextPath}/contact" method="POST"> 
                 
                 <div class="input-group">
-                    <input type="text" class="glass-input" placeholder="Tên của bạn" required>
+                    <input type="text" name="name" class="glass-input" placeholder="Tên của bạn" required>
                 </div>
                 
                 <div class="input-group">
-                    <input type="email" class="glass-input" placeholder="Địa chỉ Email" required>
+                    <input type="email" name="email" class="glass-input" placeholder="Địa chỉ Email" required>
                 </div>
                 
                 <div class="input-group">
-                    <textarea class="glass-input" rows="5" placeholder="Nội dung cần hỗ trợ..." required></textarea>
+                    <textarea name="message" class="glass-input" rows="5" placeholder="Nội dung cần hỗ trợ..." required></textarea>
                 </div>
                 
                 <button type="submit" class="btn-submit">
@@ -426,3 +444,24 @@ textarea.glass-input {
 </div>
 
 <jsp:include page="footer.jsp"/>
+
+<script>
+    // 1. Xử lý đóng/mở FAQ
+    document.querySelectorAll('.faq-question').forEach(question => {
+        question.addEventListener('click', () => {
+            const item = question.parentElement;
+            item.classList.toggle('active');
+        });
+    });
+
+    // 2. Hiện thông báo NEON rực rỡ
+    <% if(request.getAttribute("successMsg") != null) { %>
+        const toast = document.getElementById('neonToast');
+        document.getElementById('toastMsg').innerText = '<%= request.getAttribute("successMsg") %>';
+        toast.classList.add('active');
+        setTimeout(() => { toast.classList.remove('active'); }, 4000);
+    <% } %>
+</script>
+
+</body>
+</html>

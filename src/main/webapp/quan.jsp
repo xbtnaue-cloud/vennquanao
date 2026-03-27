@@ -396,51 +396,58 @@ body {
 
     <div class="products">
     <div class="card trending-card" data-cat="jeans">
-    <div class="image-box"><img src="images/quan1.jpg" alt="Quần Jeans Basic"></div>
-    <h3>Quần Jeans Basic</h3>
-    <p>Phong cách trẻ trung</p>
-    <div class="price">450.000đ</div>
+    <div class="image-box">
+        <img src="images/quancargodanang.jpg" alt="Quần Cargo Pants Đa Năng">
+    </div>
+    
+    <h3>Quần Cargo Pants Đa Năng</h3>
+    <p>quần ni thì kinh rồi quất đi</p>
+    <div class="price">480.000đ</div>
+    
     <div class="buttons">
-        <button class="btn btn-detail" 
-            onclick="openModal('buy', 'Quần Jeans Basic', '450.000đ', 'images/quan1.jpg', 'Phong cách trẻ trung')">
+        <button class="btn btn-detail" onclick="openModal('buy', 44)">
             <i class="fa-solid fa-bolt"></i> Mua ngay
         </button>
-        <button class="btn btn-cart" 
-            onclick="openModal('cart', 'Quần Jeans Basic', '450.000đ', 'images/quan1.jpg', 'Phong cách trẻ trung')">
+        
+        <button class="btn btn-cart" onclick="openModal('cart', 44)">
             <i class="fas fa-cart-plus"></i> Thêm giỏ
         </button>
     </div>
 </div>
 
 <div class="card trending-card" data-cat="kaki">
-    <div class="image-box"><img src="images/quan2.jpg" alt="Quần Kaki"></div>
-    <h3>Quần Kaki Túi Hộp</h3>
-    <p>Streetwear phá cách</p>
-    <div class="price">480.000đ</div>
+    <div class="image-box">
+        <img src="images/quancargokhaki.jpg" alt="Quần Cargo Khaki">
+    </div>
+    
+    <h3>Quần Cargo Khaki</h3>
+    <p>Nhiều túi hộp tiện lợi, phong cách Techwear cực ngầu.</p>
+    <div class="price">420.000đ</div>
+    
     <div class="buttons">
-        <button class="btn btn-detail" 
-            onclick="openModal('buy', 'Quần Kaki Túi Hộp', '480.000đ', 'images/quan2.jpg', 'Streetwear phá cách')">
+        <button class="btn btn-detail" onclick="openModal('buy', 56)">
             <i class="fa-solid fa-bolt"></i> Mua ngay
         </button>
-        <button class="btn btn-cart" 
-            onclick="openModal('cart', 'Quần Kaki Túi Hộp', '480.000đ', 'images/quan2.jpg', 'Streetwear phá cách')">
+        
+        <button class="btn btn-cart" onclick="openModal('cart', 56)">
             <i class="fas fa-cart-plus"></i> Thêm giỏ
         </button>
     </div>
 </div>
 
-<div class="card trending-card" data-cat="short">
-    <div class="image-box"><img src="images/quan3.jpg" alt="Quần Short"></div>
-    <h3>Quần Short Nỉ</h3>
-    <p>Mùa hè năng động</p>
-    <div class="price">250.000đ</div>
-    <div class="buttons">
-        <button class="btn btn-detail" 
-            onclick="openModal('buy', 'Quần Short Nỉ', '250.000đ', 'images/quan3.jpg', 'Mùa hè năng động')">
+<div class="card trending-card" data-cat="jeans">
+    <div class="image-box">
+        <img src="images/quanongrongdemin.jpg" alt="Quần Ống Rộng Denim">
+    </div>
+    
+    <h3>Quần Ống Rộng Denim</h3>
+    <p>Chất liệu Jean giấy nhẹ tênh, ống rộng cực hách dáng cho nam giới.</p>
+    <div class="price">420.000đ</div> <div class="buttons">
+        <button class="btn btn-detail" onclick="openModal('buy', 59)">
             <i class="fa-solid fa-bolt"></i> Mua ngay
         </button>
-        <button class="btn btn-cart" 
-            onclick="openModal('cart', 'Quần Short Nỉ', '250.000đ', 'images/quan3.jpg', 'Mùa hè năng động')">
+        
+        <button class="btn btn-cart" onclick="openModal('cart', 59)">
             <i class="fas fa-cart-plus"></i> Thêm giỏ
         </button>
     </div>
@@ -449,20 +456,20 @@ body {
 
     <div class="collection">
         <h2>NEW COLLECTION</h2>
-        <div class="big-product trending-card">
-    <img src="images/quan4.jpg" alt="Quần ống rộng">
+        <div class="big-product trending-card" data-id="18">
+    <img src="images/quanbabysweat.jpg" alt="Quần Baby Sweat">
+    
     <div class="big-product-info">
-        <h3>Quần Ống Rộng Streetwear</h3>
-        <p>Thiết kế mới 2025 form rộng cực hot. Chất liệu cao cấp mang lại sự thoải mái tuyệt đối cho mọi hoạt động trong ngày.</p>
-        <div class="price">520.000đ</div>
+        <h3>Quần Baby Sweat</h3>
+        <p>Thiết kế mới 2026 form rộng cực hot. Chất liệu nỉ bông mềm mại, mang lại sự thoải mái tuyệt đối cho mọi hoạt động.</p>
+        <div class="price">350.000đ</div>
+        
         <div class="buttons">
-            <button class="btn btn-detail" 
-                onclick="openModal('buy', 'Quần Ống Rộng Streetwear', '520.000đ', 'images/quan4.jpg', 'Thiết kế mới 2025 form rộng cực hot. Chất liệu cao cấp mang lại sự thoải mái tuyệt đối.')">
+            <button class="btn btn-detail" onclick="openModal('buy', 18)">
                 <i class="fa-solid fa-bolt"></i> Mua ngay
             </button>
             
-            <button class="btn btn-cart" 
-                onclick="openModal('cart', 'Quần Ống Rộng Streetwear', '520.000đ', 'images/quan4.jpg', 'Thiết kế mới 2025 form rộng cực hot. Chất liệu cao cấp mang lại sự thoải mái tuyệt đối.')">
+            <button class="btn btn-cart" onclick="openModal('cart', 18)">
                 <i class="fas fa-cart-plus"></i> Thêm vào giỏ
             </button>
         </div>

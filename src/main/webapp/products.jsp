@@ -97,22 +97,27 @@ body {
 /* =======================================================
    BỐ CỤC CHIA CỘT (SIDEBAR + GRID)
 ======================================================= */
-.product-layout { display: flex; gap: 40px; align-items: flex-start; }
+.product-layout { display: flex; gap: 40px; align-items: flex-start;  position: relative; }
 
 /* =======================================================
    BỘ LỌC (SIDEBAR - LIQUID GLASS)
 ======================================================= */
 .filter {
-    width: 270px; flex-shrink: 0;
+    width: 270px;
+    flex-shrink: 0;
+
     padding: 25px;
     background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
+    backdrop-filter: blur(25px);
     border-radius: 25px;
+
     border: 1px solid rgba(255, 255, 255, 0.15);
-    border-top: 1px solid rgba(255, 255, 255, 0.3);
-    border-left: 1px solid rgba(255, 255, 255, 0.3);
-    box-shadow: 0 15px 35px rgba(0,0,0,0.2);
-    position: sticky; top: 110px; 
+
+    /* FIX CHÍNH */
+    position: sticky;
+    top: 110px;
+    bottom: 20px; /* thêm dòng này để chặn dưới */
+    height: fit-content;
 }
 
 .filter h2 { margin: 0 0 20px 0; font-size: 22px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px; }
@@ -391,6 +396,8 @@ html::-webkit-scrollbar{
     </div>
 </div>
 
+
+
 <div class="product-card" data-cat="pants" data-price="399000" data-color="Đen" data-size="L,XL,XXL">
     <div class="product-img">
         <img src="/Vennshop/images/quaneanrachgoi.jpg" alt="Quần Jeans Rách Gối">
@@ -430,6 +437,7 @@ html::-webkit-scrollbar{
         <button class="btn-buy" onclick="openModal('buy', 31)">Mua ngay</button>
     </div>
 </div>
+
 
 <div class="product-card" data-cat="pants" data-price="350000" data-color="Xanh" data-size="M,L">
     <div class="product-img">
@@ -488,6 +496,155 @@ html::-webkit-scrollbar{
             <i class="fas fa-cart-plus"></i>
         </button>
         <button class="btn-buy" onclick="openModal('buy', 34)">Mua ngay</button>
+    </div>
+</div>
+<div class="product-card glass product-item" data-category="ao-thun" data-cat="ao-thun" data-price="220000">
+    <div class="product-img">
+        <img src="images/aothunoversize.jpg" alt="Áo Thun Oversize">
+    </div>
+    <div class="product-title">Áo Thun Oversize Streetwear</div>
+    <div class="product-desc">Cotton 100% định lượng dày dặn</div>
+    <div class="product-price">220.000đ</div>
+    <div class="product-buttons">
+        <button class="btn-detail" onclick="openModal('detail', 37)">
+            <i class="fas fa-eye"></i>
+        </button>
+        <button class="btn-cart" onclick="openModal('cart', 37)">
+            <i class="fas fa-cart-plus"></i>
+        </button>
+        <button class="btn-buy" onclick="openModal('buy', 37)">Mua ngay</button>
+    </div>
+</div>
+
+<div class="product-card glass product-item" data-category="hoodie" data-cat="hoodie" data-price="450000">
+    <div class="product-img">
+        <img src="images/aohoodiezip.jpg" alt="Áo Hoodie Zip">
+    </div>
+    <div class="product-title">Áo Hoodie Zip Cyber</div>
+    <div class="product-desc">Khóa kéo zip 2 đầu hiện đại</div>
+    <div class="product-price">450.000đ</div>
+    <div class="product-buttons">
+        <button class="btn-detail" onclick="openModal('detail', 40)">
+            <i class="fas fa-eye"></i>
+        </button>
+        <button class="btn-cart" onclick="openModal('cart', 40)">
+            <i class="fas fa-cart-plus"></i>
+        </button>
+        <button class="btn-buy" onclick="openModal('buy', 40)">Mua ngay</button>
+    </div>
+</div>
+
+<div class="product-card glass product-item" data-cat="pants" data-price="420000" data-color="Xanh" data-size="S,M,L">
+    <div class="product-img">
+        <img src="images/quaneanrachgoii.jpg" alt="Quần Jeans Slim-fit">
+    </div>
+    <div class="product-title">Quần Jeans Slim-fit Rách Gối</div>
+    <div class="product-desc">Denim co giãn cao cấp</div>
+    <div class="product-price">420.000đ</div>
+    <div class="product-buttons">
+        <button class="btn-detail" onclick="openModal('detail', 41)"><i class="fas fa-eye"></i></button>
+        <button class="btn-cart" onclick="openModal('cart', 41)"><i class="fas fa-cart-plus"></i></button>
+        <button class="btn-buy" onclick="openModal('buy', 41)">Mua ngay</button>
+    </div>
+</div>
+
+<div class="product-card glass product-item" data-cat="pants" data-price="390000" data-color="Đen" data-size="M,L,XL">
+    <div class="product-img">
+        <img src="images/quaneansden.jpg" alt="Quần Jeans Đen">
+    </div>
+    <div class="product-title">Quần Jeans Đen Basic</div>
+    <div class="product-desc">Màu đen bền bỉ, không phai</div>
+    <div class="product-price">390.000đ</div>
+    <div class="product-buttons">
+        <button class="btn-detail" onclick="openModal('detail', 42)"><i class="fas fa-eye"></i></button>
+        <button class="btn-cart" onclick="openModal('cart', 42)"><i class="fas fa-cart-plus"></i></button>
+        <button class="btn-buy" onclick="openModal('buy', 42)">Mua ngay</button>
+    </div>
+</div>
+
+<div class="product-card glass product-item" data-cat="pants" data-price="350000" data-color="Kem" data-size="S,M,L">
+    <div class="product-img">
+        <img src="images/quanbaggyongrong.jpg" alt="Quần Baggy">
+    </div>
+    <div class="product-title">Quần Baggy Ống Rộng</div>
+    <div class="product-desc">Phom suông thoải mái</div>
+    <div class="product-price">350.000đ</div>
+    <div class="product-buttons">
+        <button class="btn-detail" onclick="openModal('detail', 43)"><i class="fas fa-eye"></i></button>
+        <button class="btn-cart" onclick="openModal('cart', 43)"><i class="fas fa-cart-plus"></i></button>
+        <button class="btn-buy" onclick="openModal('buy', 43)">Mua ngay</button>
+    </div>
+</div>
+
+<div class="product-card glass product-item" data-cat="pants" data-price="480000" data-color="Xanh" data-size="M,L,XL">
+    <div class="product-img">
+        <img src="images/quancargodanang.jpg" alt="Quần Cargo Pants">
+    </div>
+    <div class="product-title">Quần Cargo Pants Đa Năng</div>
+    <div class="product-desc">Thiết kế túi hộp cực ngầu, vải kaki bền bỉ</div>
+    <div class="product-price">480.000đ</div>
+    <div class="product-buttons">
+        <button class="btn-detail" onclick="openModal('detail', 44)">
+            <i class="fas fa-eye"></i>
+        </button>
+        <button class="btn-cart" onclick="openModal('cart', 44)">
+            <i class="fas fa-cart-plus"></i>
+        </button>
+        <button class="btn-buy" onclick="openModal('buy', 44)">Mua ngay</button>
+    </div>
+</div>
+
+<div class="product-card glass product-item" data-cat="accessory" data-price="150000" data-color="Đen" data-size="FREESIZE">
+    <div class="product-img">
+        <img src="images/mucap.jpg" alt="Mũ Cap">
+    </div>
+    <div class="product-title">Mũ Cap VennShop Edition</div>
+    <div class="product-desc">Logo thêu nổi, phụ kiện Streetwear cực chất</div>
+    <div class="product-price">150.000đ</div>
+    <div class="product-buttons">
+        <button class="btn-detail" onclick="openModal('detail', 45)">
+            <i class="fas fa-eye"></i>
+        </button>
+        <button class="btn-cart" onclick="openModal('cart', 45)">
+            <i class="fas fa-cart-plus"></i>
+        </button>
+        <button class="btn-buy" onclick="openModal('buy', 45)">Mua ngay</button>
+    </div>
+</div>
+
+<div class="product-card glass product-item" data-cat="accessory" data-price="120000" data-color="Đen" data-size="FREESIZE">
+    <div class="product-img">
+        <img src="images/thatlungcanvas.jpg" alt="Thắt Lưng">
+    </div>
+    <div class="product-title">Thắt Lưng Canvas Streetwear</div>
+    <div class="product-desc">Khóa kim loại chống gỉ, dây bền chắc</div>
+    <div class="product-price">120.000đ</div>
+    <div class="product-buttons">
+        <button class="btn-detail" onclick="openModal('detail', 46)">
+            <i class="fas fa-eye"></i>
+        </button>
+        <button class="btn-cart" onclick="openModal('cart', 46)">
+            <i class="fas fa-cart-plus"></i>
+        </button>
+        <button class="btn-buy" onclick="openModal('buy', 46)">Mua ngay</button>
+    </div>
+</div>
+
+<div class="product-card glass product-item" data-cat="jacket" data-price="490000" data-color="Đen" data-size="L,XL">
+    <div class="product-img">
+        <img src="images/aokhoacbomberkaki.jpg" alt="Bomber Kaki">
+    </div>
+    <div class="product-title">Áo Khoác Bomber Kaki</div>
+    <div class="product-desc">Phom dáng chuẩn, lót dù thoáng khí</div>
+    <div class="product-price">490.000đ</div>
+    <div class="product-buttons">
+        <button class="btn-detail" onclick="openModal('detail', 47)">
+            <i class="fas fa-eye"></i>
+        </button>
+        <button class="btn-cart" onclick="openModal('cart', 47)">
+            <i class="fas fa-cart-plus"></i>
+        </button>
+        <button class="btn-buy" onclick="openModal('buy', 47)">Mua ngay</button>
     </div>
 </div>
 

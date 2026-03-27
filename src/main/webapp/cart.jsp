@@ -497,25 +497,10 @@ body{
             %>
                 <div class="empty-cart" id="empty-state">
                     <!-- Icon SVG giỏ hàng đẹp, lớn -->
-                    <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <!-- body giỏ -->
-                        <path d="M20 38h80l-10 52H30L20 38z"
-                              fill="rgba(0,240,255,0.08)" stroke="#00f0ff" stroke-width="2.5"
-                              stroke-linejoin="round"/>
-                        <!-- tay cầm -->
-                        <path d="M38 38C38 26 45 18 60 18s22 8 22 20"
-                              stroke="#00f0ff" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-                        <!-- bánh xe trái -->
-                        <circle cx="40" cy="96" r="5" fill="none" stroke="#00f0ff" stroke-width="2"/>
-                        <!-- bánh xe phải -->
-                        <circle cx="80" cy="96" r="5" fill="none" stroke="#00f0ff" stroke-width="2"/>
-                        <!-- đường gạch ngang trong giỏ -->
-                        <line x1="35" y1="55" x2="85" y2="55" stroke="rgba(0,240,255,0.3)" stroke-width="1.5" stroke-dasharray="4 3"/>
-                        <line x1="37" y1="68" x2="83" y2="68" stroke="rgba(0,240,255,0.2)" stroke-width="1.5" stroke-dasharray="4 3"/>
-                        <!-- dấu + ở giữa (gợi ý thêm hàng) -->
-                        <line x1="60" y1="44" x2="60" y2="56" stroke="rgba(0,240,255,0.5)" stroke-width="2" stroke-linecap="round"/>
-                        <line x1="54" y1="50" x2="66" y2="50" stroke="rgba(0,240,255,0.5)" stroke-width="2" stroke-linecap="round"/>
-                    </svg>
+                    <img width="72" height="72"
+     style="opacity:.55;margin-bottom:18px;filter:drop-shadow(0 0 12px rgba(0,240,255,.2));"
+     src="data:image/svg+xml,%3Csvg viewBox='0 0 120 120' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 38h80l-10 52H30L20 38z' fill='rgba(0%2C240%2C255%2C0.08)' stroke='%2300f0ff' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M38 38C38 26 45 18 60 18s22 8 22 20' stroke='%2300f0ff' stroke-width='2.5' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='40' cy='96' r='5' fill='none' stroke='%2300f0ff' stroke-width='2'/%3E%3Ccircle cx='80' cy='96' r='5' fill='none' stroke='%2300f0ff' stroke-width='2'/%3E%3Cline x1='35' y1='55' x2='85' y2='55' stroke='rgba(0%2C240%2C255%2C0.3)' stroke-width='1.5' stroke-dasharray='4 3'/%3E%3Cline x1='37' y1='68' x2='83' y2='68' stroke='rgba(0%2C240%2C255%2C0.2)' stroke-width='1.5' stroke-dasharray='4 3'/%3E%3Cline x1='60' y1='44' x2='60' y2='56' stroke='rgba(0%2C240%2C255%2C0.5)' stroke-width='2' stroke-linecap='round'/%3E%3Cline x1='54' y1='50' x2='66' y2='50' stroke='rgba(0%2C240%2C255%2C0.5)' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"
+     alt="">
                     <p>Giỏ hàng của bạn đang trống</p>
                     <a href="index.jsp">Tiếp tục mua sắm</a>
                 </div>
@@ -573,20 +558,20 @@ body{
                 </div>
 
                 <label class="pay-opt sel" id="lbl-cod" onclick="selPay('cod',this)">
-                    <input type="radio" name="pay-method" value="cod" checked>
-                    <div>
-                        <div style="font-weight:700;">Thanh toán khi nhận hàng (COD)</div>
-                        <div style="font-size:11px;color:rgba(255,255,255,.35);margin-top:2px;">Trả tiền mặt khi nhận hàng</div>
-                    </div>
-                </label>
+    <input type="radio" name="pay-method" value="cod" checked>
+    <span style="display:block;">
+        <span style="display:block;font-weight:700;">Thanh toán khi nhận hàng (COD)</span>
+        <span style="display:block;font-size:11px;color:rgba(255,255,255,.35);margin-top:2px;">Trả tiền mặt khi nhận hàng</span>
+    </span>
+</label>
 
                 <label class="pay-opt" id="lbl-bank" onclick="selPay('bank',this)">
-                    <input type="radio" name="pay-method" value="bank">
-                    <div>
-                        <div style="font-weight:700;">Chuyển khoản ngân hàng</div>
-                        <div style="font-size:11px;color:rgba(255,255,255,.35);margin-top:2px;">Thanh toán qua tài khoản ngân hàng</div>
-                    </div>
-                </label>
+    <input type="radio" name="pay-method" value="bank">
+    <span style="display:block;">
+        <span style="display:block;font-weight:700;">Chuyển khoản ngân hàng</span>
+        <span style="display:block;font-size:11px;color:rgba(255,255,255,.35);margin-top:2px;">Thanh toán qua tài khoản ngân hàng</span>
+    </span>
+</label>
 
                 <div class="bank-detail" id="bank-detail">
                     <div class="brow"><span class="blbl">Ngân hàng</span><span class="bval">Vietcombank (VCB)</span></div>

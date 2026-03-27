@@ -264,42 +264,60 @@ function goToCheckout(){
 	},2500);
 	}
 	//Bộ lọc sản phẩm 
-	function filterByCategory(category) {
-	    // 1. Lấy tất cả sản phẩm
-	    const products = document.querySelectorAll('.product-item');
-	    const categories = document.querySelectorAll('.category-item');
-	    const filterButtons = document.querySelectorAll('.filter-item');
+	function filterByCategory(category, sectionId) {
+	    // 1. CHỈ TÌM TRONG VÙNG ĐANG BẤM (ví dụ: #new-arrival-section)
+	    const section = document.getElementById(sectionId);
+	    if (!section) return;
 
-	    // 2. Hiệu ứng active cho nút danh mục
-	    categories.forEach(item => {
-	        item.classList.remove('active-category'); // Xóa class cũ
-	        // Kiểm tra nếu nội dung hoặc thuộc tính khớp thì thêm hiệu ứng sáng
-	        if (item.getAttribute('onclick').includes(category)) {
-	            item.style.border = "1px solid #00f0ff";
-	            item.style.boxShadow = "0 0 15px rgba(0, 240, 255, 0.3)";
-	        } else {
-	            item.style.border = "1px solid rgba(255, 255, 255, 0.1)";
-	            item.style.boxShadow = "none";
-	        }
-	    });
+	    // 2. Lấy TẤT CẢ các nút trong vùng này để xử lý bật/tắt đèn
+	    const filterButtons = section.querySelectorAll('.filter-item, .category-item');
+	    const products = section.querySelectorAll('.product-item');
+
 	    filterButtons.forEach(btn => {
-	        // Lấy nội dung trong thuộc tính onclick để so sánh
-	        const action = btn.getAttribute('onclick') || "";
-	        if (action.includes(`'${category}'`)) {
-	            btn.classList.add('active');
+	        // Lấy nội dung lệnh onclick của nút để so sánh
+	        const btnAction = btn.getAttribute('onclick') || "";
+	        const icon = btn.querySelector('i');
+
+	        // KIỂM TRA: Nút này có phải là nút vừa được bấm không?
+	        if (btnAction.includes(`'${category}'`)) {
+	            // THẮP SÁNG NÚT ĐƯỢC CHỌN
+	            btn.style.background = "linear-gradient(135deg, #00f0ff, #0072ff)";
+	            btn.style.color = "#ffffff"; 
+	            btn.style.borderColor = "#00f0ff";
+	            btn.style.boxShadow = "0 0 20px rgba(0, 240, 255, 0.8)";
+	            btn.style.transform = "translateY(-3px) scale(1.05)";
+	            btn.style.fontWeight = "800";
+	            btn.classList.add('active'); // Giữ class active cho chắc
+
+	            if (icon) {
+	                icon.style.color = "#ffffff";
+	                icon.style.textShadow = "0 0 10px #fff";
+	            }
 	        } else {
+	            // TẮT ĐÈN CÁC NÚT CÒN LẠI (Bao gồm cả nút "Tất cả" nếu không được chọn)
+	            btn.style.background = "";
+	            btn.style.color = "";
+	            btn.style.borderColor = "";
+	            btn.style.boxShadow = "";
+	            btn.style.transform = "";
+	            btn.style.fontWeight = "";
 	            btn.classList.remove('active');
+
+	            if (icon) {
+	                icon.style.color = ""; // Trả màu icon về mặc định của CSS
+	                icon.style.textShadow = "";
+	            }
 	        }
 	    });
-	    // 3. Lọc sản phẩm
+
+	    // 3. LỌC SẢN PHẨM (Chỉ lọc trong vùng này)
 	    products.forEach(product => {
 	        const productCat = product.getAttribute('data-category');
-	        
 	        if (category === 'all' || productCat === category) {
-	            product.style.display = "block"; // Hiện sản phẩm
+	            product.style.display = "block";
 	            product.style.animation = "fadeInUp 0.4s ease forwards";
 	        } else {
-	            product.style.display = "none"; // Ẩn sản phẩm
+	            product.style.display = "none";
 	        }
 	    });
 	}
@@ -345,10 +363,211 @@ window.onclick = function(event) {
 }
 
 
+// chat bot hiện 
+function toggleChat() {
+    const box = document.getElementById("chat-box");
+    // Kiểm tra xem phần tử có tồn tại không để tránh lỗi thêm
+    if (!box) return; 
 
+    if (box.style.display === "none" || box.style.display === "") {
+        box.style.display = "block";
+        setTimeout(() => {
+            box.classList.add("show");
+        }, 10);
+    } else {
+        box.classList.remove("show");
+        setTimeout(() => {
+            box.style.display = "none";
+        }, 500);
+    }
+}
 
+(function(){
+  var FLOWS = {
+    'outfit hôm nay': [
+      {text:'✨ Bạn cần outfit cho dịp nào — đi làm, dạo phố, hay hẹn hò?', delay:900},
+      {text:'Gợi ý tinh tế nhất tuần này:', delay:1700,
+       product:{emoji:'👗',name:'Váy Linen Tối Giản',price:'485.000 ₫',badge:'Bestseller'}}
+    ],
+    'hàng mới về': [
+      {text:'🆕 Bộ sưu tập mới vừa về! Nổi bật nhất:', delay:800,
+       product:{emoji:'👔',name:'Áo Sơ Mi Lụa Trắng',price:'620.000 ₫',badge:'Mới về'}},
+      {text:'Muốn xem thêm áo, quần hay váy?', delay:1700}
+    ],
+    'đơn hàng': [{text:'📦 Vui lòng cho tôi mã đơn hàng (dạng LM-XXXXXX) để tra cứu nhé!', delay:900}],
+    'đổi trả': [{text:'📋 Đổi trong <strong>7 ngày</strong> · Còn nguyên tem · Miễn phí đổi size lần đầu · Hoàn tiền 100% nếu lỗi shop.', delay:900}],
+    'ao': [
+      {text:'👔 Mục áo có <strong>48 sản phẩm</strong>. Hot nhất:', delay:800,
+       product:{emoji:'🧥',name:'Blazer Dáng Rộng',price:'890.000 ₫',badge:'Trending'}}
+    ],
+    'quan': [
+      {text:'👖 Quần đang sale đến 30%:', delay:800,
+       product:{emoji:'👖',name:'Quần Ống Rộng Kẻ Sọc',price:'420.000 ₫',badge:'-20%'}}
+    ],
+    'vay': [
+      {text:'👗 Váy &amp; Đầm — thanh lịch nhất shop:', delay:800,
+       product:{emoji:'👗',name:'Đầm Midi Floral',price:'750.000 ₫',badge:'Mới nhất'}}
+    ],
+    'sale': [
+      {text:'🔥 <strong>12 sản phẩm</strong> đang sale đến 40%:', delay:700,
+       product:{emoji:'🛍',name:'Set Bộ Cổ V Pastel',price:'408.000 ₫',badge:'-40%'}}
+    ],
+    'default': [
+      {text:'Cảm ơn bạn! Tôi đang tìm thông tin phù hợp ✨', delay:900},
+      {text:'Bạn có thể hỏi về sản phẩm, size, phong cách hoặc đơn hàng nhé 💛', delay:1750}
+    ]
+  };
 
+  function now(){
+    var d=new Date();
+    return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+  }
 
+  window.lmToggle = function(){
+    var p = document.getElementById('lm-popup');
+    var badge = document.getElementById('lm-badge');
+    var icon = document.getElementById('lm-fab-icon');
+    var open = p.classList.toggle('lm-open');
+    
+    // Sửa chỗ này: Khi đóng (open = false) thì hiện ✦ thay vì cái túi xách
+    icon.textContent = open ? '✕' : '✦'; 
+    
+    if(badge) badge.style.display = 'none';
+  };
 
+  // Sửa hàm Category
+  window.lmCat = function(el, key) {
+      document.querySelectorAll('.lm-cp').forEach(function(p){ p.classList.remove('lm-active'); });
+      el.classList.add('lm-active');
+      document.getElementById('lm-txt').value = el.textContent.trim();
+      lmSend(); // Gọi hàm gửi lên Servlet
+  };
 
+  // Sửa hàm Suggestion
+  window.lmSug = function(el) {
+      // Lấy chữ bỏ emoji
+      var txt = el.textContent.replace(/^[^\wàáảãạăắặẳẵằâấầẩẫậèéẹẻẽêếềệểễìíịỉĩòóọỏõôốồổỗộơớờởỡợùúụủũưứừửữựỳýỵỷỹđ]/gi,'').trim();
+      document.getElementById('lm-txt').value = txt;
+      lmSend(); // Gọi hàm gửi lên Servlet
+  };
 
+  window.lmSend = function() {
+      var inp = document.getElementById('lm-txt');
+      var txt = inp.value.trim();
+      if (!txt) return;
+
+      // 1. Hiện tin nhắn của ní và xóa ô nhập
+      appendUser(txt);
+      inp.value = '';
+      
+      // Ẩn gợi ý
+      var sugs = document.getElementById('lm-sugs');
+      if(sugs) sugs.style.display = 'none';
+
+      // 2. HIỆN HIỆU ỨNG ĐANG SOẠN TIN (Ba dấu chấm nhảy múa)
+      var typingId = 'lmt' + Math.random().toString(36).slice(2);
+      showTyping(typingId);
+
+      // 3. GỌI SERVER NHƯNG ĐỢI 1 GIÂY MỚI HIỆN
+      fetch('/Vennshop/VennAIController?message=' + encodeURIComponent(txt))
+          .then(function(res) { return res.json(); })
+		  .then(function(data) {
+		      // Ép đợi 1 giây cho chuyên nghiệp
+		      setTimeout(function() {
+		          removeTyping(typingId);
+		          
+		          // Kiểm tra an toàn: Nếu server trả về rỗng thì gán câu mặc định
+		          var replyMsg = data.reply || "Ní ơi, đợi xíu hệ thống đang quét dữ liệu nhé...";
+		          var productData = null;
+
+		          if (data.action === "show_products" && data.suggestions) {
+		              var p = data.suggestions.split('|');
+		              // Đảm bảo mảng p có đủ phần tử mới gán
+		              if(p.length >= 3) {
+		                  productData = { 
+		                      id: p[0], name: p[1], price: p[2], img: p[3] || "" 
+		                  };
+		              }
+		          }
+
+		          // Gọi hàm hiện tin nhắn
+		          addBot(replyMsg, productData);
+		      }, 1000);
+		  })
+          .catch(function(err) {
+              setTimeout(function() {
+                  removeTyping(typingId);
+                  addBot("Hệ thống đang bận, ní đợi xíu nhé! 🛠️", null);
+              }, 1000);
+          });
+  };
+
+  function appendUser(txt){
+    var msgs=document.getElementById('lm-msgs');
+    var d=document.createElement('div');
+    d.className='lm-msg lm-user';
+    d.innerHTML='<div class="lm-mav">👤</div><div class="lm-bw"><div class="lm-bbl">'+txt+'</div><span class="lm-time">'+now()+'</span></div>';
+    msgs.appendChild(d);
+    msgs.scrollTop=msgs.scrollHeight;
+  }
+
+  function runFlow(flow){
+    var delay=0;
+    flow.forEach(function(step){
+      var id='lmt'+Math.random().toString(36).slice(2);
+      setTimeout(function(){showTyping(id);},delay+80);
+      setTimeout(function(){
+        removeTyping(id);
+        addBot(step.text,step.product);
+      },delay+step.delay);
+      delay+=step.delay+260;
+    });
+  }
+
+  function addBot(txt, product) {
+      var msgs = document.getElementById('lm-msgs');
+      var d = document.createElement('div');
+      d.className = 'lm-msg lm-bot';
+      var pc = '';
+      
+      if (product && product.id) {
+          // FIX: Chuẩn hóa đường dẫn ảnh — tránh images/images/...
+          var rawImg = product.img || "";
+          var imgPath;
+          if (rawImg.startsWith('http') || rawImg.startsWith('/')) {
+              imgPath = rawImg; // URL đầy đủ hoặc path tuyệt đối
+          } else if (rawImg.startsWith('images/')) {
+              imgPath = rawImg; // Đã có tiền tố images/
+          } else {
+              imgPath = 'images/' + rawImg; // Chỉ thêm khi chưa có
+          }
+
+          // FIX: Ép id về số nguyên để openModal nhận đúng
+          var productId = parseInt(product.id, 10);
+
+          pc = '<div class="lm-pcard" style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:15px;overflow:hidden;margin-top:10px;">'
+             + '<div style="height:120px;background:#fff;"><img src="' + imgPath + '" style="width:100%;height:100%;object-fit:cover;" onerror="this.src=\'https://placehold.co/200x120\'"></div>'
+             + '<div style="padding:12px;">'
+             + '<h4 style="color:#fff;font-size:14px;margin-bottom:5px;">' + product.name + '</h4>'
+             + '<span style="color:#c9a96e;font-weight:bold;display:block;margin-bottom:10px;">' + product.price + '</span>'
+             + '<button style="width:100%;padding:8px;background:#c9a96e;color:#fff;border:none;border-radius:8px;cursor:pointer;" '
+             + 'onclick="lmToggle(); openModal(\'buy\',' + productId + ')">Xem chi tiết →</button>'
+             + '</div></div>';
+      }
+      
+      d.innerHTML = '<div class="lm-mav">✦</div>'
+                  + '<div class="lm-bw"><div class="lm-bbl">' + txt + pc + '</div>'
+                  + '<span class="lm-time">' + now() + '</span></div>';
+      msgs.appendChild(d);
+      msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function showTyping(id){
+    var msgs=document.getElementById('lm-msgs');
+    var d=document.createElement('div');
+    d.id=id; d.className='lm-msg lm-bot';
+    d.innerHTML='<div class="lm-mav">✦</div><div class="lm-bw"><div class="lm-bbl lm-typing"><span></span><span></span><span></span></div></div>';
+    msgs.appendChild(d); msgs.scrollTop=msgs.scrollHeight;
+  }
+  function removeTyping(id){ var e=document.getElementById(id); if(e)e.remove(); }
+})();

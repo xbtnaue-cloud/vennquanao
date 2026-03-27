@@ -58,19 +58,73 @@
             min-height: 100vh; padding-top: 140px;
         }
         .container { max-width: 1200px; margin: 0 auto; padding: 0 40px; }
-        .search-header { margin-bottom: 50px; border-left: 5px solid #00f0ff; padding-left: 25px; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 40px; }
-        .glass-card { 
-    background: rgba(255, 255, 255, 0.03); /* Nền kính cực mỏng */
-    backdrop-filter: blur(20px) saturate(180%); /* Hiệu ứng mờ đục sang trọng */
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    border-radius: 45px; /* Bo góc tròn trịa kiểu lỏng */
-    padding: 30px 20px; 
-    border: 1px solid rgba(255, 255, 255, 0.1); /* Viền kính mảnh */
-    text-align: center; 
-    transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1); /* Chuyển động mượt */
+        .search-header {
+    margin-bottom: 60px;
+    padding: 30px;
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 30px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
     position: relative;
     overflow: hidden;
+    animation: slideInDown 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.search-header::before {
+    content: "";
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.1), transparent);
+    transition: 0.5s;
+    animation: shine 3s infinite;
+}
+@keyframes shine {
+    to { left: 100%; }
+}
+
+@keyframes slideInDown {
+    from { opacity: 0; transform: translateY(-30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+/* Chữ "Kết quả cho" kiểu Gradient */
+.search-title {
+    font-size: 2.5rem !important;
+    font-weight: 800 !important;
+    background: linear-gradient(90deg, #fff, #00f0ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 10px !important;
+}
+
+.search-count-badge {
+    display: inline-block;
+    padding: 5px 15px;
+    background: rgba(0, 240, 255, 0.1);
+    border: 1px solid #00f0ff;
+    color: #00f0ff;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+        .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 25px; }
+        .glass-card { 
+    background: rgba(255, 255, 255, 0.03); 
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.1); 
+    padding: 20px 15px 25px 15px;
+    text-align: center; 
+    transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+    position: relative;
+    overflow: hidden; /* Lưu ý: Nếu muốn khung ảnh phóng to tràn viền thì bỏ dòng này */
+    border-radius: 20px;
+
+    /* CẤU HÌNH ĐỂ NÚT LUÔN THẲNG HÀNG */
+    display: flex;
+    flex-direction: column;
+    min-height: 450px; /* Bạn có thể tăng giảm số này để card cao/thấp tùy ý */
 }
        .glass-card:hover { 
     transform: translateY(-15px) scale(1.02); /* Nhấc card lên */
@@ -81,21 +135,31 @@
         0 0 20px rgba(0, 240, 255, 0.2); /* Đổ bóng kép */
 }
        .card-img-wrapper { 
-    width: 90%; 
+    width: 100%; /* Đảm bảo container chiếm hết chiều rộng của card */
+    max-width: none; /* Loại bỏ giới hạn max-width nếu có */
     margin: 0 auto 20px; 
     border-radius: 30px; /* Bo góc ảnh đồng bộ với card */
     overflow: hidden;
     background: rgba(0, 0, 0, 0.2);
     border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 15px;
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease;
+    z-index: 1;
 }
         .card-img-wrapper img { 
     width: 100%; 
     aspect-ratio: 1/1; 
     object-fit: cover; 
     transition: transform 0.8s ease;
+    border-radius: 15px;
 }
 glass-card:hover .card-img-wrapper img {
     transform: scale(1.1); /* Ảnh zoom nhẹ khi hover */
+}
+.glass-card:hover .card-img-wrapper {
+    transform: scale(1.08); /* Phóng to cả khung lên 8% */
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4); /* Thêm bóng đổ cho khung nổi hẳn lên */
+    z-index: 10; /* Đảm bảo khung nổi lên trên các thành phần khác nếu cần */
 }
 
 /* CHỮ VÀ GIÁ TIỀN */
@@ -114,55 +178,88 @@ glass-card:hover .card-img-wrapper img {
     margin-bottom: 20px;
 }
        .btn-glass {
-    background: transparent; 
-    border: 2px solid #00f0ff; 
+    background: rgba(0, 240, 255, 0.05); 
+    border: 1.5px solid #00f0ff; 
     color: #00f0ff;
     padding: 12px 0; 
-    border-radius: 50px; /* Nút bo tròn hoàn toàn */
+    border-radius: 12px; 
     cursor: pointer;
-    width: 85%; 
-    font-weight: 800; 
-    letter-spacing: 1px;
-    transition: 0.3s;
+    width: 100%; 
+    font-weight: 700; 
+    font-size: 0.85rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+
+    /* ĐẨY NÚT XUỐNG DƯỚI CÙNG */
+    margin-top: auto; 
 }
-       .btn-glass:hover { 
+.glass-card h3 {
+    min-height: 3em; /* Giữ chỗ cho tiêu đề tối đa 2 dòng */
+    margin: 10px 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Hiệu ứng khi di chuột vào nút */
+.btn-glass:hover { 
     background: #00f0ff; 
     color: #061f25; 
-    box-shadow: 0 0 20px #00f0ff; 
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.6); 
+    transform: translateY(-2px); /* Nút nảy nhẹ lên */
+}
+
+/* Hiệu ứng click (nhấn xuống) */
+.btn-glass:active {
+    transform: translateY(0);
 }
 
 /* Khung ngoài Liquid Glass cho phần không tìm thấy */
-/* Khung Liquid Glass thu nhỏ gọn gàng */
+/* KHUNG THÔNG BÁO KHÔNG TÌM THẤY */
 .no-results-box {
-    background: rgba(255, 255, 255, 0.03);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 40px; 
-    padding: 50px 30px; /* Thu nhỏ padding */
     text-align: center;
-    max-width: 500px; /* Thu hẹp chiều ngang */
-    margin: 60px auto; 
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
-    position: relative;
-    animation: fadeIn 0.8s ease;
+    padding: 60px 20px;
+    margin: -80px auto 40px auto; /* Số âm sẽ kéo cái khung lên cao hơn nữa */
+    max-width: 600px;
+    /* Hiệu ứng kính lỏng nhẹ nhàng, không dùng khung quá dày */
+    background: radial-gradient(circle at center, rgba(0, 240, 255, 0.05) 0%, transparent 70%);
+    border-radius: 30px;
+    animation: fadeIn 1s ease-out;
 }
 
-/* Hiệu ứng nhịp thở cho icon con ma */
-@keyframes ghostPulse {
-    0% { transform: scale(1); opacity: 0.2; }
-    50% { transform: scale(1.1); opacity: 0.4; filter: blur(0px); }
-    100% { transform: scale(1); opacity: 0.2; }
+/* Hiệu ứng cho icon con ma */
+.no-results-box i.fa-ghost {
+    font-size: 100px;
+    color: #00f0ff;
+    filter: drop-shadow(0 0 20px rgba(0, 240, 255, 0.5));
+    margin-bottom: 20px;
+    display: block;
 }
 
-.pulse-ghost {
-    animation: ghostPulse 3s infinite ease-in-out;
+/* Chữ tiêu đề Gradient */
+.no-results-box h2 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    background: linear-gradient(90deg, #fff, #ff007f);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 15px;
 }
 
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
+/* Chữ mô tả */
+.no-results-box p {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 1.1rem;
+    line-height: 1.6;
+    margin-bottom: 30px;
 }
+
+
     </style>
 </head>
 <body>
@@ -170,9 +267,13 @@ glass-card:hover .card-img-wrapper img {
 
     <div class="container">
         <header class="search-header">
-            <h2 style="font-size: 2rem; margin: 0;">Kết quả cho: <span style="color:#00f0ff">"<%= (query != null) ? query : "" %>"</span></h2>
-            <p style="opacity: 0.6;">Đã tìm thấy <%= results.size() %> sản phẩm</p>
-        </header>
+    <h2 class="search-title">
+        Kết quả cho: <span style="color:#00f0ff; text-shadow: 0 0 20px rgba(0,240,255,0.5);">"<%= (query != null) ? query : "" %>"</span>
+    </h2>
+    <div class="search-count-badge">
+        <i class="fas fa-box-open"></i> Tìm thấy <%= results.size() %> sản phẩm
+    </div>
+</header>
 
         <div class="grid">
         <% if (results.isEmpty()) { %>
@@ -201,7 +302,7 @@ glass-card:hover .card-img-wrapper img {
             for (Map<String, Object> p : results) { %>
                 <div class="glass-card">
                     <div class="card-img-wrapper">
-                        <img src="img/<%= p.get("img") %>">
+                      <img src="/Vennshop/images/<%= p.get("img") %>">
                     </div>
                     <h3><%= p.get("name") %></h3>
                     <%-- Định dạng giá tiền Việt Nam --%>

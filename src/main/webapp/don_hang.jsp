@@ -218,7 +218,7 @@
                 while (rsDetail.next()) {
             %>
                 <div class="product-row">
-                    <div class="img-box"><img src="img/<%= rsDetail.getString("hinhanh") %>" onerror="this.src='https://placehold.co/100x100?text=VENN'"></div>
+                    <div class="img-box"><img src="images/<%= rsDetail.getString("hinhanh") %>" onerror="this.src='https://placehold.co/100x100?text=VENN'"></div>
                     <div class="product-info">
                         <div class="product-name"><%= rsDetail.getString("tensp") %></div>
                         <div class="product-meta">
