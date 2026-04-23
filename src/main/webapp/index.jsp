@@ -1,5 +1,15 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8"%>
-
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ page import="dao.ReviewDAO, model.Review, java.util.List" %>
+<%@ page import="java.sql.*, util.DBConnection, java.util.*" %>
+<%
+    // Nếu chưa có dữ liệu từ Controller đổ vào thì tự gọi DAO lấy luôn
+    if (request.getAttribute("top3Reviews") == null) {
+        ReviewDAO dao = new ReviewDAO();
+        List<Review> top3 = dao.getTop3Reviews();
+        request.setAttribute("top3Reviews", top3);
+    }
+%>
 <!DOCTYPE html>
 <html>
 <head>
@@ -7,6 +17,7 @@
 <title>VennShop - Shop Quần Áo Nam</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 <link rel="stylesheet" href="css/style.css">
+
 <style>
 
 
@@ -78,142 +89,188 @@ el.classList.add("active");
 
     <div class="product-grid">
         <%-- Giả sử bạn đang dùng vòng lặp để lấy sản phẩm từ Database --%>
-<div class="product-card glass product-item" data-category="ao-thun">
-    <img src="images/aothunbasic.jpg">
-    <div class="product-title">Áo Thun Basic</div>
-    <div class="price">180.000đ</div>
+<div class="product-card glass product-item" data-category="jacket">
+    <img src="images/Aokhoacnamnuunisextrang.jpg" alt="Áo khoác nam nữ unisex">
+    
+    <div class="product-title" style="text-align: center;">Áo khoác nam nữ unisex</div>
+    <div class="price" style="text-align: center;">123.000đ</div>
+    
     <div class="product-buttons">
-        <button class="btn-detail" onclick="openModal('detail', 17)">
-            <i class="fa-solid fa-eye"></i>
-        </button>
-        <button class="btn-buy" onclick="openModal('buy', 17)">
-            <i class="fa-solid fa-bolt"></i>
-        </button>
-        <button class="btn-cart" onclick="openModal('cart', 17)">
+        <button class="btn-cart" onclick="openModal('cart', 102)">
             <i class="fa-solid fa-cart-plus"></i>
+            <span>Thêm giỏ</span>
+        </button>
+
+        <button class="btn-buy" onclick="openModal('buy', 102)">
+            <i class="fa-solid fa-bolt"></i>
+            <span>Mua ngay</span>
         </button>
     </div>
 </div>
 
 <div class="product-card glass product-item" data-category="ao-thun">
-    <img src="images/aothunoversize.jpg">
-    <div class="product-title">Áo Thun Oversize Streetwear</div>
-    <div class="price">220.000đ</div>
+    <img src="images/Aothunboxylocaldendo.jpg" alt="Áo Thun ">
+    <div class="product-title" style="text-align: center;">Áo Thun Boxy Local Barnd</div>
+    <div class="price" style="text-align: center;">159.000đ</div>
+    
     <div class="product-buttons">
-        <button class="btn-detail" onclick="openModal('detail', 37)"><i class="fa-solid fa-eye"></i></button>
-        <button class="btn-buy" onclick="openModal('buy', 37)"><i class="fa-solid fa-bolt"></i></button>
-        <button class="btn-cart" onclick="openModal('cart', 37)"><i class="fa-solid fa-cart-plus"></i></button>
+        <button class="btn-cart" onclick="openModal('cart', 77)">
+            <i class="fa-solid fa-cart-plus"></i>
+            <span>Thêm giỏ</span>
+        </button>
+
+        <button class="btn-buy" onclick="openModal('buy', 77)">
+            <i class="fa-solid fa-bolt"></i>
+            <span>Mua ngay</span>
+        </button>
+    </div>
+</div>
+
+<div class="product-card glass product-item" data-category="kaki">
+    <img src="images/Quankakiongrongden.jpg" alt="Quần Kaki Ống Rộng">
+    <div class="product-title" style="text-align: center;">Quần Kaki Ống Rộng</div>
+    <div class="price" style="text-align: center;">135.000đ</div>
+    
+    <div class="product-buttons">
+        <button class="btn-cart" onclick="openModal('cart', 79)">
+            <i class="fa-solid fa-cart-plus"></i>
+            <span>Thêm giỏ</span>
+        </button>
+
+        <button class="btn-buy" onclick="openModal('buy', 79)">
+            <i class="fa-solid fa-bolt"></i>
+            <span>Mua ngay</span>
+        </button>
     </div>
 </div>
 
 <div class="product-card glass product-item" data-category="ao-thun">
-    <img src="images/aothunwash.jpg">
-    <div class="product-title">Áo Thun Wash Vintage</div>
-    <div class="price">250.000đ</div>
+    <img src="images/Aothunngantaycotautrang.jpg" alt="Áo thun ngắn tay cổ tàu">
+    <div class="product-title" style="text-align: center;">Áo thun ngắn tay cổ tàu</div>
+    <div class="price" style="text-align: center;">139.000đ</div>
+    
     <div class="product-buttons">
-        <button class="btn-detail" onclick="openModal('detail', 38)"><i class="fa-solid fa-eye"></i></button>
-        <button class="btn-buy" onclick="openModal('buy', 38)"><i class="fa-solid fa-bolt"></i></button>
-        <button class="btn-cart" onclick="openModal('cart', 38)"><i class="fa-solid fa-cart-plus"></i></button>
-    </div>
-</div>
+        <button class="btn-cart" onclick="openModal('cart', 112)">
+            <i class="fa-solid fa-cart-plus"></i>
+            <span>Thêm giỏ</span>
+        </button>
 
-<div class="product-card glass product-item" data-category="hoodie">
-    <img src="images/aohoodienibong.jpg">
-    <div class="product-title">Áo Hoodie Nỉ Bông Basic</div>
-    <div class="price">380.000đ</div>
-    <div class="product-buttons">
-        <button class="btn-detail" onclick="openModal('detail', 39)"><i class="fa-solid fa-eye"></i></button>
-        <button class="btn-buy" onclick="openModal('buy', 39)"><i class="fa-solid fa-bolt"></i></button>
-        <button class="btn-cart" onclick="openModal('cart', 39)"><i class="fa-solid fa-cart-plus"></i></button>
-    </div>
-</div>
-
-<div class="product-card glass product-item" data-category="hoodie">
-    <img src="images/aohoodiezip.jpg">
-    <div class="product-title">Áo Hoodie Zip Cyber</div>
-    <div class="price">450.000đ</div>
-    <div class="product-buttons">
-        <button class="btn-detail" onclick="openModal('detail', 40)"><i class="fa-solid fa-eye"></i></button>
-        <button class="btn-buy" onclick="openModal('buy', 40)"><i class="fa-solid fa-bolt"></i></button>
-        <button class="btn-cart" onclick="openModal('cart', 40)"><i class="fa-solid fa-cart-plus"></i></button>
-    </div>
-</div>
-
-<div class="product-card glass product-item" data-category="jeans">
-    <img src="images/quaneanrachgoii.jpg">
-    <div class="product-title">Quần Jeans Slim-fit Rách Gối</div>
-    <div class="price">420.000đ</div>
-    <div class="product-buttons">
-        <button class="btn-detail" onclick="openModal('detail', 41)"><i class="fa-solid fa-eye"></i></button>
-        <button class="btn-buy" onclick="openModal('buy', 41)"><i class="fa-solid fa-bolt"></i></button>
-        <button class="btn-cart" onclick="openModal('cart', 41)"><i class="fa-solid fa-cart-plus"></i></button>
-    </div>
-</div>
-
-<div class="product-card glass product-item" data-category="jeans">
-    <img src="images/quaneansden.jpg">
-    <div class="product-title">Quần Jeans Đen Basic</div>
-    <div class="price">390.000đ</div>
-    <div class="product-buttons">
-        <button class="btn-detail" onclick="openModal('detail', 42)"><i class="fa-solid fa-eye"></i></button>
-        <button class="btn-buy" onclick="openModal('buy', 42)"><i class="fa-solid fa-bolt"></i></button>
-        <button class="btn-cart" onclick="openModal('cart', 42)"><i class="fa-solid fa-cart-plus"></i></button>
-    </div>
-</div>
-
-<div class="product-card glass product-item" data-category="ong-rong">
-    <img src="images/quanbaggyongrong.jpg">
-    <div class="product-title">Quần Baggy Ống Rộng</div>
-    <div class="price">350.000đ</div>
-    <div class="product-buttons">
-        <button class="btn-detail" onclick="openModal('detail', 43)"><i class="fa-solid fa-eye"></i></button>
-        <button class="btn-buy" onclick="openModal('buy', 43)"><i class="fa-solid fa-bolt"></i></button>
-        <button class="btn-cart" onclick="openModal('cart', 43)"><i class="fa-solid fa-cart-plus"></i></button>
-    </div>
-</div>
-
-<div class="product-card glass product-item" data-category="ong-rong">
-    <img src="images/quancargodanang.jpg">
-    <div class="product-title">Quần Cargo Pants Đa Năng</div>
-    <div class="price">480.000đ</div>
-    <div class="product-buttons">
-        <button class="btn-detail" onclick="openModal('detail', 44)"><i class="fa-solid fa-eye"></i></button>
-        <button class="btn-buy" onclick="openModal('buy', 44)"><i class="fa-solid fa-bolt"></i></button>
-        <button class="btn-cart" onclick="openModal('cart', 44)"><i class="fa-solid fa-cart-plus"></i></button>
+        <button class="btn-buy" onclick="openModal('buy', 112)">
+            <i class="fa-solid fa-bolt"></i>
+            <span>Mua ngay</span>
+        </button>
     </div>
 </div>
 
 <div class="product-card glass product-item" data-category="phu-kien">
-    <img src="images/mucap.jpg">
-    <div class="product-title">Mũ Cap VennShop Edition</div>
-    <div class="price">150.000đ</div>
+    <img src="images/nutkhoabac.jpg" alt="Nút khoá phụ kiện">
+    <div class="product-title" style="text-align: center;">Nút khoá phụ kiện</div>
+    <div class="price" style="text-align: center;">111.000đ</div>
     <div class="product-buttons">
-        <button class="btn-detail" onclick="openModal('detail', 45)"><i class="fa-solid fa-eye"></i></button>
-        <button class="btn-buy" onclick="openModal('buy', 45)"><i class="fa-solid fa-bolt"></i></button>
-        <button class="btn-cart" onclick="openModal('cart', 45)"><i class="fa-solid fa-cart-plus"></i></button>
+        <button class="btn-cart" onclick="openModal('cart', 111)">
+            <i class="fa-solid fa-cart-plus"></i> <span>Thêm giỏ</span>
+        </button>
+        <button class="btn-buy" onclick="openModal('buy', 111)">
+            <i class="fa-solid fa-bolt"></i> <span>Mua ngay</span>
+        </button>
+    </div>
+</div>
+
+<div class="product-card glass product-item" data-category="jacket">
+    <img src="images/Aokhoacbomberden.jpg">
+    <div class="product-title" style="text-align: center;">Áo khoác bomber phong cách</div>
+    <div class="price" style="text-align: center;">105.000đ</div>
+    <div class="product-buttons">
+        <button class="btn-cart" onclick="openModal('cart', 105)">
+            <i class="fa-solid fa-cart-plus"></i> <span>Thêm giỏ</span>
+        </button>
+        <button class="btn-buy" onclick="openModal('buy', 105)">
+            <i class="fa-solid fa-bolt"></i> <span>Mua ngay</span>
+        </button>
+    </div>
+</div>
+
+<div class="product-card glass product-item" data-category="t-shirt">
+    <img src="images/Aothunspongebobtrang.jpg">
+    <div class="product-title" style="text-align: center;">Áo thun spongebob</div>
+    <div class="price" style="text-align: center;">78.000đ</div>
+    <div class="product-buttons">
+        <button class="btn-cart" onclick="openModal('cart', 78)">
+            <i class="fa-solid fa-cart-plus"></i> <span>Thêm giỏ</span>
+        </button>
+        <button class="btn-buy" onclick="openModal('buy', 78)">
+            <i class="fa-solid fa-bolt"></i> <span>Mua ngay</span>
+        </button>
+    </div>
+</div>
+
+<div class="product-card glass product-item" data-category="jogger">
+    <img src="images/Adidasjoggerdo.jpg">
+    <div class="product-title" style="text-align: center;">Adidas jogger</div>
+    <div class="price" style="text-align: center;">80.000đ</div>
+    <div class="product-buttons">
+        <button class="btn-cart" onclick="openModal('cart', 80)">
+            <i class="fa-solid fa-cart-plus"></i> <span>Thêm giỏ</span>
+        </button>
+        <button class="btn-buy" onclick="openModal('buy', 80)">
+            <i class="fa-solid fa-bolt"></i> <span>Mua ngay</span>
+        </button>
+    </div>
+</div>
+
+<div class="product-card glass product-item" data-category="hoodie">
+    <img src="images/aohoodiden.jpg">
+    <div class="product-title" style="text-align: center;">Áo Hoodie Thu Đông</div>
+    <div class="price" style="text-align: center;">95.000đ</div>
+    <div class="product-buttons">
+        <button class="btn-cart" onclick="openModal('cart', 95)">
+            <i class="fa-solid fa-cart-plus"></i> <span>Thêm giỏ</span>
+        </button>
+        <button class="btn-buy" onclick="openModal('buy', 95)">
+            <i class="fa-solid fa-bolt"></i> <span>Mua ngay</span>
+        </button>
+    </div>
+</div>
+
+<div class="product-card glass product-item" data-category="jeans">
+    <img src="images/Quanjeansongcongden.jpg">
+    <div class="product-title" style="text-align: center;">Quần jeans ống cong</div>
+    <div class="price" style="text-align: center;">93.000đ</div>
+    <div class="product-buttons">
+        <button class="btn-cart" onclick="openModal('cart', 93)">
+            <i class="fa-solid fa-cart-plus"></i> <span>Thêm giỏ</span>
+        </button>
+        <button class="btn-buy" onclick="openModal('buy', 93)">
+            <i class="fa-solid fa-bolt"></i> <span>Mua ngay</span>
+        </button>
+    </div>
+</div>
+
+<div class="product-card glass product-item" data-category="short">
+    <img src="images/Quanshortnixam.jpg">
+    <div class="product-title" style="text-align: center;">Quần short nỉ ống rộng</div>
+    <div class="price" style="text-align: center;">88.000đ</div>
+    <div class="product-buttons">
+        <button class="btn-cart" onclick="openModal('cart', 88)">
+            <i class="fa-solid fa-cart-plus"></i> <span>Thêm giỏ</span>
+        </button>
+        <button class="btn-buy" onclick="openModal('buy', 88)">
+            <i class="fa-solid fa-bolt"></i> <span>Mua ngay</span>
+        </button>
     </div>
 </div>
 
 <div class="product-card glass product-item" data-category="phu-kien">
-    <img src="images/thatlungcanvas.jpg">
-    <div class="product-title">Thắt Lưng Canvas Streetwear</div>
-    <div class="price">120.000đ</div>
+    <img src="images/thatlungvainamnylonxanh.jpg">
+    <div class="product-title" style="text-align: center;">Thắt lưng vải nylon phụ kiện</div>
+    <div class="price" style="text-align: center;">106.000đ</div>
     <div class="product-buttons">
-        <button class="btn-detail" onclick="openModal('detail', 46)"><i class="fa-solid fa-eye"></i></button>
-        <button class="btn-buy" onclick="openModal('buy', 46)"><i class="fa-solid fa-bolt"></i></button>
-        <button class="btn-cart" onclick="openModal('cart', 46)"><i class="fa-solid fa-cart-plus"></i></button>
-    </div>
-</div>
-
-
-<div class="product-card glass product-item" data-category="bomber">
-    <img src="images/aokhoacbomberkaki.jpg">
-    <div class="product-title">Áo Khoác Bomber Kaki</div>
-    <div class="price">490.000đ</div>
-    <div class="product-buttons">
-        <button class="btn-detail" onclick="openModal('detail', 47)"><i class="fa-solid fa-eye"></i></button>
-        <button class="btn-buy" onclick="openModal('buy', 47)"><i class="fa-solid fa-bolt"></i></button>
-        <button class="btn-cart" onclick="openModal('cart', 47)"><i class="fa-solid fa-cart-plus"></i></button>
+        <button class="btn-cart" onclick="openModal('cart', 106)">
+            <i class="fa-solid fa-cart-plus"></i> <span>Thêm giỏ</span>
+        </button>
+        <button class="btn-buy" onclick="openModal('buy', 106)">
+            <i class="fa-solid fa-bolt"></i> <span>Mua ngay</span>
+        </button>
     </div>
 </div>
     </div>
@@ -225,110 +282,114 @@ el.classList.add("active");
     <h2>SẢN PHẨM NỔI BẬT</h2>
 
     <div class="product-grid">
-        <div class="product-card glass featured-card product-item" data-category="so-mi">
-            <img src="images/aosomi.jpg">
-            <div class="product-title">Áo Sơ Mi Classic</div>
-            <div class="product-desc">Áo sơ mi nam lịch lãm dễ phối đồ.</div>
-            <div class="price featured-price">300.000đ</div>
-            <div class="product-buttons">
-                <button class="btn-buy" title="Mua ngay" onclick="openModal('buy', 48)"><i class="fa-solid fa-bag-shopping"></i></button>
-                <button class="btn-cart" title="Thêm vào giỏ" onclick="openModal('cart', 48)"><i class="fa-solid fa-cart-plus"></i></button>
-                <button class="btn-detail" title="Xem chi tiết" onclick="openModal('detail', 48)"><i class="fa-solid fa-eye"></i></button>
-            </div>
-        </div>
-
-        <div class="product-card glass featured-card product-item" data-category="hoodie">
-            <img src="images/aohoodiecyber.jpg">
-            <div class="product-title">Áo Hoodie Cyber</div>
-            <div class="product-desc">Phong cách Streetwear, nỉ bông dày dặn ấm áp.</div>
-            <div class="price featured-price">420.000đ</div>
-            <div class="product-buttons">
-                <button class="btn-buy" title="Mua ngay" onclick="openModal('buy', 35)"><i class="fa-solid fa-bag-shopping"></i></button>
-                <button class="btn-cart" title="Thêm vào giỏ" onclick="openModal('cart', 35)"><i class="fa-solid fa-cart-plus"></i></button>
-                <button class="btn-detail" title="Xem chi tiết" onclick="openModal('detail', 35)"><i class="fa-solid fa-eye"></i></button>
-            </div>
-        </div>
-
-        <div class="product-card glass featured-card product-item" data-category="jeans">
-            <img src="images/quaneanrach.jpg">
-            <div class="product-title">Quần Jeans Rách</div>
-            <div class="product-desc">Chất liệu Denim co giãn, rách gối bụi bặm.</div>
-            <div class="price featured-price">380.000đ</div>
-            <div class="product-buttons">
-                <button class="btn-buy" title="Mua ngay" onclick="openModal('buy', 49)"><i class="fa-solid fa-bag-shopping"></i></button>
-                <button class="btn-cart" title="Thêm vào giỏ" onclick="openModal('cart', 49)"><i class="fa-solid fa-cart-plus"></i></button>
-                <button class="btn-detail" title="Xem chi tiết" onclick="openModal('detail', 49)"><i class="fa-solid fa-eye"></i></button>
-            </div>
-        </div>
-
-        <div class="product-card glass featured-card product-item" data-category="bomber">
-            <img src="images/aobemberneon.jpg">
-            <div class="product-title">Áo Varsity Classic 2024</div>
-            <div class="product-desc">Áo khoác dù 2 lớp chống gió, màu sắc nổi bật.</div>
-            <div class="price featured-price">450.000đ</div>
-            <div class="product-buttons">
-                <button class="btn-buy" title="Mua ngay" onclick="openModal('buy', 36)"><i class="fa-solid fa-bag-shopping"></i></button>
-                <button class="btn-cart" title="Thêm vào giỏ" onclick="openModal('cart', 36)"><i class="fa-solid fa-cart-plus"></i></button>
-                <button class="btn-detail" title="Xem chi tiết" onclick="openModal('detail', 36)"><i class="fa-solid fa-eye"></i></button>
-            </div>
-        </div>
-
-        <div class="product-card glass featured-card product-item" data-category="ao-thun">
-            <img src="images/aothunbasic.jpg">
-            <div class="product-title">Áo Thun Basic</div>
-            <div class="product-desc">100% Cotton mềm mịn, thoáng mát, dễ phối đồ.</div>
-            <div class="price featured-price">180.000đ</div>
-            <div class="product-buttons">
-                <button class="btn-buy" title="Mua ngay" onclick="openModal('buy', 17)"><i class="fa-solid fa-bag-shopping"></i></button>
-                <button class="btn-cart" title="Thêm vào giỏ" onclick="openModal('cart', 17)"><i class="fa-solid fa-cart-plus"></i></button>
-                <button class="btn-detail" title="Xem chi tiết" onclick="openModal('detail', 17)"><i class="fa-solid fa-eye"></i></button>
-            </div>
-        </div>
-
-        <div class="product-card glass featured-card product-item" data-category="ong-rong">
-            <img src="images/quanbabysweat.jpg">
-            <div class="product-title">Quần Baggy Sweat</div>
-            <div class="product-desc">Quần thun ống rộng thoải mái cho ngày năng động.</div>
-            <div class="price featured-price">290.000đ</div>
-            <div class="product-buttons">
-                <button class="btn-buy" title="Mua ngay" onclick="openModal('buy', 18)"><i class="fa-solid fa-bag-shopping"></i></button>
-                <button class="btn-cart" title="Thêm vào giỏ" onclick="openModal('cart', 18)"><i class="fa-solid fa-cart-plus"></i></button>
-                <button class="btn-detail" title="Xem chi tiết" onclick="openModal('detail', 18)"><i class="fa-solid fa-eye"></i></button>
-            </div>
-        </div>
-        
-        <div class="product-card glass featured-card product-item" data-category="phu-kien">
-    <img src="images/balopro.jpg">
-    <div class="product-title">Balo Streetwear Pro</div>
-    <div class="product-desc">Thiết kế nhiều ngăn tiện lợi, chất liệu vải canvas chống thấm nước.</div>
-    <div class="price featured-price">450.000đ</div>
+    <div class="product-card glass featured-card product-item" data-category="phu-kien">
+    <img src="images/Khoadaychuyentutinhvang.jpg">
+    <div class="product-title" style="text-align: center;">Khóa dây chuyền từ tính phụ kiện</div>
+    <div class="price featured-price" style="text-align: center;">110.000đ</div>
     <div class="product-buttons">
-        <button class="btn-buy" title="Mua ngay" onclick="openModal('buy', 50)">
-            <i class="fa-solid fa-bag-shopping"></i>
+        <button class="btn-cart" onclick="openModal('cart', 110)">
+            <i class="fa-solid fa-cart-plus"></i> <span>Thêm giỏ</span>
         </button>
-        <button class="btn-cart" title="Thêm vào giỏ" onclick="openModal('cart', 50)">
-            <i class="fa-solid fa-cart-plus"></i>
-        </button>
-        <button class="btn-detail" title="Xem chi tiết" onclick="openModal('detail', 50)">
-            <i class="fa-solid fa-eye"></i>
+        <button class="btn-buy" onclick="openModal('buy', 110)">
+            <i class="fa-solid fa-bolt"></i> <span>Mua ngay</span>
         </button>
     </div>
 </div>
 
-<div class="product-card glass featured-card product-item" data-category="ao-thun">
-    <img src="images/aothuntaydai.jpg">
-    <div class="product-title">Áo Thun Tay Dài</div>
-    <div class="product-desc">Chất cotton dày dặn, form suông năng động cho mùa thu đông.</div>
-    <div class="price featured-price">280.000đ</div>
+    <div class="product-card glass featured-card product-item" data-category="jacket">
+    <img src="images/Aokhoacbombergioden.jpg">
+    <div class="product-title" style="text-align: center;">Áo khoác bomber gió</div>
+    <div class="price featured-price" style="text-align: center;">101.000đ</div>
     <div class="product-buttons">
-        <button class="btn-buy" title="Mua ngay" onclick="openModal('buy', 51)">
-            <i class="fa-solid fa-bag-shopping"></i>
+        <button class="btn-cart" onclick="openModal('cart', 101)">
+            <i class="fa-solid fa-cart-plus"></i> <span>Thêm giỏ</span>
         </button>
-        <button class="btn-cart" title="Thêm vào giỏ" onclick="openModal('cart', 51)">
-            <i class="fa-solid fa-cart-plus"></i>
+        <button class="btn-buy" onclick="openModal('buy', 101)">
+            <i class="fa-solid fa-bolt"></i> <span>Mua ngay</span>
         </button>
-        <button class="btn-detail" title="Xem chi tiết" onclick="openModal('detail', 51)">
-            <i class="fa-solid fa-eye"></i>
+    </div>
+</div>
+
+    <div class="product-card glass featured-card product-item" data-category="jacket">
+    <img src="images/Aokhoacdatrangg.jpg">
+    <div class="product-title" style="text-align: center;">Áo khoắc da</div>
+    <div class="price featured-price" style="text-align: center;">100.000đ</div>
+    <div class="product-buttons">
+        <button class="btn-cart" onclick="openModal('cart', 100)">
+            <i class="fa-solid fa-cart-plus"></i> <span>Thêm giỏ</span>
+        </button>
+        <button class="btn-buy" onclick="openModal('buy', 100)">
+            <i class="fa-solid fa-bolt"></i> <span>Mua ngay</span>
+        </button>
+    </div>
+</div>
+
+    <div class="product-card glass featured-card product-item" data-category="jacket">
+    <img src="images/Aokhoacnangden.jpg">
+    <div class="product-title" style="text-align: center;">Áo Khoắc Chống Nắng</div>
+    <div class="price featured-price" style="text-align: center;">104.000đ</div>
+    <div class="product-buttons">
+        <button class="btn-cart" onclick="openModal('cart', 104)">
+            <i class="fa-solid fa-cart-plus"></i> <span>Thêm giỏ</span>
+        </button>
+        <button class="btn-buy" onclick="openModal('buy', 104)">
+            <i class="fa-solid fa-bolt"></i> <span>Mua ngay</span>
+        </button>
+    </div>
+</div>
+
+    <div class="product-card glass featured-card product-item" data-category="short">
+    <img src="images/Quanshortdudo.jpg">
+    <div class="product-title" style="text-align: center;">Quần đùi short dù</div>
+    <div class="price featured-price" style="text-align: center;">91.000đ</div>
+    <div class="product-buttons">
+        <button class="btn-cart" onclick="openModal('cart', 91)">
+            <i class="fa-solid fa-cart-plus"></i> <span>Thêm giỏ</span>
+        </button>
+        <button class="btn-buy" onclick="openModal('buy', 91)">
+            <i class="fa-solid fa-bolt"></i> <span>Mua ngay</span>
+        </button>
+    </div>
+</div>
+
+<div class="product-card glass featured-card product-item" data-category="t-shirt">
+    <img src="images/Aothunso7den.jpg">
+    <div class="product-title" style="text-align: center;">Áo thun số 7</div>
+    <div class="price featured-price" style="text-align: center;">84.000đ</div>
+    <div class="product-buttons">
+        <button class="btn-cart" onclick="openModal('cart', 84)">
+            <i class="fa-solid fa-cart-plus"></i> <span>Thêm giỏ</span>
+        </button>
+        <button class="btn-buy" onclick="openModal('buy', 84)">
+            <i class="fa-solid fa-bolt"></i> <span>Mua ngay</span>
+        </button>
+    </div>
+</div>
+
+<div class="product-card glass featured-card product-item" data-category="jeans">
+    <img src="images/Quanjeansbaggyxanhd.jpg">
+    <div class="product-title" style="text-align: center;">Quần jeans baggy</div>
+    <div class="price featured-price" style="text-align: center;">92.000đ</div>
+    <div class="product-buttons">
+        <button class="btn-cart" onclick="openModal('cart', 92)">
+            <i class="fa-solid fa-cart-plus"></i> <span>Thêm giỏ</span>
+        </button>
+        <button class="btn-buy" onclick="openModal('buy', 92)">
+            <i class="fa-solid fa-bolt"></i> <span>Mua ngay</span>
+        </button>
+    </div>
+</div>
+
+<div class="product-card glass featured-card product-item" data-category="ong-rong">
+    <img src="images/Quannidongxanhnhat.jpg">
+    <div class="product-title" style="text-align: center;">Quần nỉ ống rộng</div>
+    <div class="price featured-price" style="text-align: center;">81.000đ</div>
+    <div class="product-buttons">
+        <button class="btn-cart" onclick="openModal('cart', 81)">
+            <i class="fa-solid fa-cart-plus"></i> <span>Thêm giỏ</span>
+        </button>
+        <button class="btn-buy" onclick="openModal('buy', 81)">
+            <i class="fa-solid fa-bolt"></i> <span>Mua ngay</span>
         </button>
     </div>
 </div>
@@ -340,190 +401,68 @@ el.classList.add("active");
 
 <div id="new-arrival-section" class="container glass products" style="margin-top:40px;">
     <h2>SẢN PHẨM MỚI</h2>
-    
-    <div class="product-filter">
-        <button class="filter-item active" onclick="filterByCategory('all', 'new-arrival-section')">Tất cả</button>
-        <button class="filter-item" onclick="filterByCategory('ao-thun', 'new-arrival-section')">Áo thun basic</button>
-        <button class="filter-item" onclick="filterByCategory('jeans', 'new-arrival-section')">Quần jeans rách</button>
-        <button class="filter-item" onclick="filterByCategory('bomber', 'new-arrival-section')">Áo khoác bomber</button>
-        <button class="filter-item" onclick="filterByCategory('hoodie', 'new-arrival-section')">Hoodie</button>
-    </div>
 <div class="product-grid">
+        <%
+            Connection connIndex = null;
+            PreparedStatement psIndex = null;
+            ResultSet rsIndex = null;
 
-<!-- sản phẩm 4 -->
+            try {
+                connIndex = util.DBConnection.getConnection();
+                // Lấy 12 sản phẩm mới nhất dựa trên ID giảm dần
+                String sqlIndex = "SELECT sp.*, dm.tendanhmuc FROM sanpham sp " +
+                                  "JOIN danhmuc dm ON sp.danhmuc_id = dm.id " +
+                                  "ORDER BY sp.id DESC LIMIT 12";
+                
+                psIndex = connIndex.prepareStatement(sqlIndex);
+                rsIndex = psIndex.executeQuery();
 
-<div class="product-card glass product-item new-product-card" data-category="hoodie">
-    <div class="new-badge">NEW</div>
-    <img src="images/Áo Hoodie Zip.jpg">
-    <div class="product-title">Áo Hoodie Zip</div>
-    <div class="product-desc">Khoác nỉ ngoại dày dặn, khóa kéo mượt mà, form Boxy.</div>
-    <div class="price" style="color: #00ff88 !important;">450.000đ</div>
-    <div class="product-buttons">
-        <button class="btn-detail" onclick="openModal('detail', 52)"><i class="fa-solid fa-eye"></i></button>
-        <button class="btn-buy" onclick="openModal('buy', 52)"><i class="fa-solid fa-bolt"></i></button>
-        <button class="btn-cart" onclick="openModal('cart', 52)"><i class="fa-solid fa-cart-plus"></i></button>
+                while (rsIndex.next()) {
+                    int id = rsIndex.getInt("id");
+                    String ten = rsIndex.getString("tensp");
+                    double gia = rsIndex.getDouble("gia");
+                    String anh = rsIndex.getString("hinhanh");
+                    
+                    // Xác định data-category dựa trên tên danh mục để JS lọc
+                    String dm = (rsIndex.getString("tendanhmuc") != null) ? rsIndex.getString("tendanhmuc").toLowerCase() : "";
+                    String dataCat = "khac";
+                    if (dm.contains("thun")) dataCat = "ao-thun";
+                    else if (dm.contains("jean")) dataCat = "jeans";
+                    else if (dm.contains("bomber") || dm.contains("khoác")) dataCat = "bomber";
+                    else if (dm.contains("hoodie")) dataCat = "hoodie";
+        %>
+            <div class="product-card glass product-item new-product-card" data-category="<%= dataCat %>">
+                <div class="new-badge">NEW</div>
+                <img src="images/<%= anh %>" onerror="this.src='images/default.jpg'" 
+                     onclick="openModal('detail', <%= id %>)" style="cursor: pointer;">
+                
+                <div class="product-title" style="text-align: center; width: 100%;"><%= ten %></div>
+                <div class="price" style="color: #00ff88 !important; text-align: center; width: 100%; font-weight: 800;">
+                    <%= String.format("%,.0f", gia) %>đ
+                </div>
+                
+                <div class="product-buttons">
+                    <button class="btn-cart" onclick="openModal('cart', <%= id %>)">
+                        <i class="fa-solid fa-cart-plus"></i> <span>Thêm giỏ</span>
+                    </button>
+                    <button class="btn-buy" onclick="openModal('buy', <%= id %>)">
+                        <i class="fa-solid fa-bolt"></i> <span>Mua ngay</span>
+                    </button>
+                </div>
+            </div>
+        <% 
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            } finally {
+                if (rsIndex != null) rsIndex.close();
+                if (psIndex != null) psIndex.close();
+                if (connIndex != null) connIndex.close();
+            }
+        %>
     </div>
 </div>
 
-<div class="product-card glass product-item new-product-card" data-category="jeans">
-    <div class="new-badge">NEW</div>
-    <img src="images/quanbabyzip.jpg">
-    <div class="product-title">Quần Baggy Jean Light</div>
-    <div class="product-desc">Màu xanh sáng cực trend, chất denim không giãn đứng form.</div>
-    <div class="price" style="color: #00ff88 !important;">390.000đ</div>
-    <div class="product-buttons">
-        <button class="btn-detail" onclick="openModal('detail', 53)"><i class="fa-solid fa-eye"></i></button>
-        <button class="btn-buy" onclick="openModal('buy', 53)"><i class="fa-solid fa-bolt"></i></button>
-        <button class="btn-cart" onclick="openModal('cart', 53)"><i class="fa-solid fa-cart-plus"></i></button>
-    </div>
-</div>
-
-<div class="product-card glass product-item new-product-card" data-category="bomber">
-    <div class="new-badge">NEW</div>
-    <img src="images/aotayda.jpg">
-    <div class="product-title">Áo Varsity Tay Da</div>
-    <div class="product-desc">Phối tay da cao cấp, họa tiết thêu nổi 3D cực sắc nét.</div>
-    <div class="price" style="color: #00ff88 !important;">580.000đ</div>
-    <div class="product-buttons">
-        <button class="btn-detail" onclick="openModal('detail', 54)"><i class="fa-solid fa-eye"></i></button>
-        <button class="btn-buy" onclick="openModal('buy', 54)"><i class="fa-solid fa-bolt"></i></button>
-        <button class="btn-cart" onclick="openModal('cart', 54)"><i class="fa-solid fa-cart-plus"></i></button>
-    </div>
-</div>
-
-<div class="product-card glass product-item new-product-card" data-category="ao-thun">
-    <div class="new-badge">NEW</div>
-    <img src="images/aothunacid.jpg">
-    <div class="product-title">Áo Thun Acid Wash</div>
-    <div class="product-desc">Hiệu ứng loang màu độc bản, 100% cotton định lượng 250gsm.</div>
-    <div class="price" style="color: #00ff88 !important;">280.000đ</div>
-    <div class="product-buttons">
-        <button class="btn-detail" onclick="openModal('detail', 55)"><i class="fa-solid fa-eye"></i></button>
-        <button class="btn-buy" onclick="openModal('buy', 55)"><i class="fa-solid fa-bolt"></i></button>
-        <button class="btn-cart" onclick="openModal('cart', 55)"><i class="fa-solid fa-cart-plus"></i></button>
-    </div>
-</div>
-
-<div class="product-card glass product-item new-product-card" data-category="ong-rong">
-    <div class="new-badge">NEW</div>
-    <img src="images/quancargokhaki.jpg">
-    <div class="product-title">Quần Cargo Khaki</div>
-    <div class="product-desc">Nhiều túi hộp tiện lợi, phong cách Techwear cực ngầu.</div>
-    <div class="price" style="color: #00ff88 !important;">420.000đ</div>
-    <div class="product-buttons">
-        <button class="btn-detail" onclick="openModal('detail', 56)"><i class="fa-solid fa-eye"></i></button>
-        <button class="btn-buy" onclick="openModal('buy', 56)"><i class="fa-solid fa-bolt"></i></button>
-        <button class="btn-cart" onclick="openModal('cart', 56)"><i class="fa-solid fa-cart-plus"></i></button>
-    </div>
-</div>
-
-<div class="product-card glass product-item new-product-card" data-category="phu-kien">
-    <div class="new-badge">NEW</div>
-    <img src="images/mulen.jpg">
-    <div class="product-title">Mũ Beanie Len</div>
-    <div class="product-desc">Chất len gân mềm mại, giữ ấm tốt và cực kỳ thời trang.</div>
-    <div class="price" style="color: #00ff88 !important;">150.000đ</div>
-    <div class="product-buttons">
-        <button class="btn-detail" onclick="openModal('detail', 57)"><i class="fa-solid fa-eye"></i></button>
-        <button class="btn-buy" onclick="openModal('buy', 57)"><i class="fa-solid fa-bolt"></i></button>
-        <button class="btn-cart" onclick="openModal('cart', 57)"><i class="fa-solid fa-cart-plus"></i></button>
-    </div>
-</div>
-
-<div class="product-card glass product-item new-product-card" data-category="ao-thun">
-    <div class="new-badge">NEW</div>
-    <img src="images/aopolotaidai.jpg">
-    <div class="product-title">Áo Polo Tay Dài</div>
-    <div class="product-desc">Phối cổ sơ mi trẻ trung, phù hợp đi học và đi chơi.</div>
-    <div class="price" style="color: #00ff88 !important;">350.000đ</div>
-    <div class="product-buttons">
-        <button class="btn-detail" onclick="openModal('detail', 58)"><i class="fa-solid fa-eye"></i></button>
-        <button class="btn-buy" onclick="openModal('buy', 58)"><i class="fa-solid fa-bolt"></i></button>
-        <button class="btn-cart" onclick="openModal('cart', 58)"><i class="fa-solid fa-cart-plus"></i></button>
-    </div>
-</div>
-
-<div class="product-card glass product-item new-product-card" data-category="ong-rong">
-    <div class="new-badge">NEW</div>
-
-    <img src="images/quanongrongdemin.jpg">
-
-    <div class="product-title">Quần Ống Rộng Denim</div>
-    
-    <div class="product-desc">
-        Chất liệu Jean giấy nhẹ tênh, ống rộng cực hách dáng cho nam giới.
-    </div>
-
-    <div class="price" style="color: #00ff88 !important;">420.000đ</div>
-
-    <div class="product-buttons">
-        <button class="btn-detail" title="Xem chi tiết" onclick="openModal('detail', 59)">
-            <i class="fa-solid fa-eye"></i>
-        </button>
-        <button class="btn-buy" title="Mua ngay" onclick="openModal('buy', 59)">
-            <i class="fa-solid fa-bolt"></i>
-        </button>
-        <button class="btn-cart" title="Thêm giỏ" onclick="openModal('cart', 59)">
-            <i class="fa-solid fa-cart-plus"></i>
-        </button>
-    </div>
-</div>
-
-<div class="product-card glass product-item new-product-card" data-category="ao-thun">
-    <div class="new-badge">2026</div>
-    <img src="images/boxao.jpg">
-    <div class="product-title">Boxy Heavy Cotton</div>
-    <div class="product-desc">Phom Boxy cực chuẩn, vai trễ hiện đại, chất vải dày 280gsm đứng dáng.</div>
-    <div class="price" style="color: #00ff88 !important;">320.000đ</div>
-    <div class="product-buttons">
-        <button class="btn-detail" onclick="openModal('detail', 60)"><i class="fa-solid fa-eye"></i></button>
-        <button class="btn-buy" onclick="openModal('buy', 60)"><i class="fa-solid fa-bolt"></i></button>
-        <button class="btn-cart" onclick="openModal('cart', 60)"><i class="fa-solid fa-cart-plus"></i></button>
-    </div>
-</div>
-
-<div class="product-card glass product-item new-product-card" data-category="jeans">
-    <div class="new-badge">BEST</div>
-    <img src="images/Wide-Leg Dirty Jeans nam.jpg">
-    <div class="product-title">Wide-Leg Dirty Jeans</div>
-    <div class="product-desc">Dáng suông rộng từ đùi tới gấu, màu wash loang bụi bặm phong cách 2026.</div>
-    <div class="price" style="color: #00ff88 !important;">480.000đ</div>
-    <div class="product-buttons">
-        <button class="btn-detail" onclick="openModal('detail', 61)"><i class="fa-solid fa-eye"></i></button>
-        <button class="btn-buy" onclick="openModal('buy', 61)"><i class="fa-solid fa-bolt"></i></button>
-        <button class="btn-cart" onclick="openModal('cart', 61)"><i class="fa-solid fa-cart-plus"></i></button>
-    </div>
-</div>
-
-<div class="product-card glass product-item new-product-card" data-category="so-mi">
-    <div class="new-badge">2026</div>
-    <img src="images/Oversize Silk Shirt.jpg">
-    <div class="product-title">Oversize Silk Shirt</div>
-    <div class="product-desc">Chất lụa phối nhung, mặc cực rũ và sang, phối cùng quần suông là tuyệt phẩm.</div>
-    <div class="price" style="color: #00ff88 !important;">390.000đ</div>
-    <div class="product-buttons">
-        <button class="btn-detail" onclick="openModal('detail', 62)"><i class="fa-solid fa-eye"></i></button>
-        <button class="btn-buy" onclick="openModal('buy', 62)"><i class="fa-solid fa-bolt"></i></button>
-        <button class="btn-cart" onclick="openModal('cart', 62)"><i class="fa-solid fa-cart-plus"></i></button>
-    </div>
-</div>
-
-<div class="product-card glass product-item new-product-card" data-category="ong-rong">
-    <div class="new-badge">NEW</div>
-    <img src="images/Aesthetic Trouser.jpg">
-    <div class="product-title">Aesthetic Trouser</div>
-    <div class="product-desc">Thiết kế 2 ly trước tạo độ phồng, ống suông dài che khuyết điểm chân cực tốt.</div>
-    <div class="price" style="color: #00ff88 !important;">450.000đ</div>
-    <div class="product-buttons">
-        <button class="btn-detail" onclick="openModal('detail', 63)"><i class="fa-solid fa-eye"></i></button>
-        <button class="btn-buy" onclick="openModal('buy', 63)"><i class="fa-solid fa-bolt"></i></button>
-        <button class="btn-cart" onclick="openModal('cart', 63)"><i class="fa-solid fa-cart-plus"></i></button>
-    </div>
-</div>
-
-</div>
-
-</div>
 
 <!-- BÁN CHẠY -->
 
@@ -531,110 +470,72 @@ el.classList.add("active");
     <h2>SẢN PHẨM BÁN CHẠY 🔥</h2>
 
     <div class="product-grid">
-        <div class="product-card glass hot-card product-item" data-category="ong-rong">
-            <div class="hot-badge">🔥 HOT</div>
-            <img src="images/quanongrongnam.jpg" style="border-radius: 20px;">
-            <div class="product-title" style="margin-top: 15px;">Quần Ống Rộng</div>
-            <div class="product-desc">Quần ống rộng phong cách streetwear độc quyền.</div>
-            <div class="price hot-price">280.000đ</div>
-            <div class="product-buttons">
-                <button class="btn-detail" title="Xem chi tiết" onclick="openModal('detail', 64)"><i class="fa-solid fa-eye"></i></button>
-                <button class="btn-buy" title="Mua ngay" onclick="openModal('buy', 64)" style="background: #ff0055; border: none; color: #fff;"><i class="fa-solid fa-bolt"></i></button>
-                <button class="btn-cart" title="Thêm giỏ" onclick="openModal('cart', 64)"><i class="fa-solid fa-cart-plus"></i></button>
-            </div>
-        </div>
+    <%
+        Connection connHot = null;
+        PreparedStatement psHot = null;
+        ResultSet rsHot = null;
 
-        <div class="product-card glass hot-card product-item" data-category="ao-thun">
-            <div class="hot-badge">🔥 HOT</div>
-            <img src="images/babyteee.jpg" style="border-radius: 20px;">
-            <div class="product-title" style="margin-top: 15px;">Baby Tee Modern</div>
-            <div class="product-desc">Form ôm vừa vặn, tôn dáng, phong cách Y2K cực cháy.</div>
-            <div class="price hot-price">220.000đ</div>
-            <div class="product-buttons">
-                <button class="btn-detail" title="Xem chi tiết" onclick="openModal('detail', 65)"><i class="fa-solid fa-eye"></i></button>
-                <button class="btn-buy" title="Mua ngay" onclick="openModal('buy', 65)" style="background: #ff0055; border: none; color: #fff;"><i class="fa-solid fa-bolt"></i></button>
-                <button class="btn-cart" title="Thêm giỏ" onclick="openModal('cart', 65)"><i class="fa-solid fa-cart-plus"></i></button>
-            </div>
-        </div>
+        try {
+            connHot = util.DBConnection.getConnection();
+            
+            // SQL lấy các sản phẩm có ID từ 105 đến 112
+            String sqlHot = "SELECT sp.*, dm.tendanhmuc FROM sanpham sp " +
+                            "JOIN danhmuc dm ON sp.danhmuc_id = dm.id " +
+                            "WHERE sp.id BETWEEN 105 AND 112 " +
+                            "ORDER BY sp.id ASC";
+            
+            psHot = connHot.prepareStatement(sqlHot);
+            rsHot = psHot.executeQuery();
 
-        <div class="product-card glass hot-card product-item" data-category="bomber">
+            while (rsHot.next()) {
+                int id = rsHot.getInt("id");
+                String ten = rsHot.getString("tensp");
+                double gia = rsHot.getDouble("gia");
+                String anh = rsHot.getString("hinhanh");
+                
+                // Xác định data-category dựa trên danh mục để bộ lọc hoạt động
+                String dm = (rsHot.getString("tendanhmuc") != null) ? rsHot.getString("tendanhmuc").toLowerCase() : "";
+                String dataCat = "khac";
+                if (dm.contains("thun")) dataCat = "ao-thun";
+                else if (dm.contains("jean")) dataCat = "jeans";
+                else if (dm.contains("rộng") || dm.contains("kaki")) dataCat = "ong-rong";
+                else if (dm.contains("phụ")) dataCat = "phu-kien";
+                else if (dm.contains("khoác") || dm.contains("bomber")) dataCat = "bomber";
+    %>
+        <div class="product-card glass hot-card product-item" data-category="<%= dataCat %>">
             <div class="hot-badge">🔥 HOT</div>
-            <img src="images/jeckvenn.jpg" style="border-radius: 20px;">
-            <div class="product-title" style="margin-top: 15px;">Varsity Jacket Venn</div>
-            <div class="product-desc">Phối tay da, thêu logo nổi, đậm chất Streetwear Mỹ.</div>
-            <div class="price hot-price">590.000đ</div>
+            
+            <img src="images/<%= anh %>" 
+                 onerror="this.src='images/default.jpg'" 
+                 onclick="openModal('detail', <%= id %>)" 
+                 style="cursor:pointer; border-radius: 20px;">
+            
+            <div class="product-title" style="margin-top: 15px; text-align: center; height: 45px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;"><%= ten %></div>
+            
+            <div class="price hot-price" style="text-align: center;">
+                <%= String.format("%,.0f", gia) %>đ
+            </div>
+            
             <div class="product-buttons">
-                <button class="btn-detail" title="Xem chi tiết" onclick="openModal('detail', 66)"><i class="fa-solid fa-eye"></i></button>
-                <button class="btn-buy" title="Mua ngay" onclick="openModal('buy', 66)" style="background: #ff0055; border: none; color: #fff;"><i class="fa-solid fa-bolt"></i></button>
-                <button class="btn-cart" title="Thêm giỏ" onclick="openModal('cart', 66)"><i class="fa-solid fa-cart-plus"></i></button>
+                <button class="btn-cart" onclick="openModal('cart', <%= id %>)">
+                    <i class="fa-solid fa-cart-plus"></i> <span>Thêm giỏ</span>
+                </button>
+                <button class="btn-buy" onclick="openModal('buy', <%= id %>)">
+                    <i class="fa-solid fa-bolt"></i> <span>Mua ngay</span>
+                </button>
             </div>
         </div>
-
-        <div class="product-card glass hot-card product-item" data-category="phu-kien">
-            <div class="hot-badge">🔥 HOT</div>
-            <img src="images/Short Cargo Multi.jpg" style="border-radius: 20px;">
-            <div class="product-title" style="margin-top: 15px;">Short Cargo Multi</div>
-            <div class="product-desc">Quần túi hộp tiện lợi, vải kaki dày dặn, năng động.</div>
-            <div class="price hot-price">280.000đ</div>
-            <div class="product-buttons">
-                <button class="btn-detail" title="Xem chi tiết" onclick="openModal('detail', 67)"><i class="fa-solid fa-eye"></i></button>
-                <button class="btn-buy" title="Mua ngay" onclick="openModal('buy', 67)" style="background: #ff0055; border: none; color: #fff;"><i class="fa-solid fa-bolt"></i></button>
-                <button class="btn-cart" title="Thêm giỏ" onclick="openModal('cart', 67)"><i class="fa-solid fa-cart-plus"></i></button>
-            </div>
-        </div>
-
-        <div class="product-card glass hot-card product-item" data-category="hoodie">
-            <div class="hot-badge">🔥 HOT</div>
-            <img src="images/Hoodie Acid Wash.jpg" style="border-radius: 20px;">
-            <div class="product-title" style="margin-top: 15px;">Hoodie Acid Wash</div>
-            <div class="product-desc">Hiệu ứng loang màu thủ công, vải nỉ chân cua cao cấp.</div>
-            <div class="price hot-price">450.000đ</div>
-            <div class="product-buttons">
-                <button class="btn-detail" title="Xem chi tiết" onclick="openModal('detail', 68)"><i class="fa-solid fa-eye"></i></button>
-                <button class="btn-buy" title="Mua ngay" onclick="openModal('buy', 68)" style="background: #ff0055; border: none; color: #fff;"><i class="fa-solid fa-bolt"></i></button>
-                <button class="btn-cart" title="Thêm giỏ" onclick="openModal('cart', 68)"><i class="fa-solid fa-cart-plus"></i></button>
-            </div>
-        </div>
-
-        <div class="product-card glass hot-card product-item" data-category="ong-rong">
-            <div class="hot-badge">🔥 HOT</div>
-            <img src="images/Parachute Pants.jpg" style="border-radius: 20px;">
-            <div class="product-title" style="margin-top: 15px;">Parachute Pants</div>
-            <div class="product-desc">Quần gió ống rộng dây rút gấu, nhẹ và cực thoải mái.</div>
-            <div class="price hot-price">320.000đ</div>
-            <div class="product-buttons">
-                <button class="btn-detail" title="Xem chi tiết" onclick="openModal('detail', 69)"><i class="fa-solid fa-eye"></i></button>
-                <button class="btn-buy" title="Mua ngay" onclick="openModal('buy', 69)" style="background: #ff0055; border: none; color: #fff;"><i class="fa-solid fa-bolt"></i></button>
-                <button class="btn-cart" title="Thêm giỏ" onclick="openModal('cart', 69)"><i class="fa-solid fa-cart-plus"></i></button>
-            </div>
-        </div>
-
-        <div class="product-card glass hot-card product-item" data-category="ao-thun">
-            <div class="hot-badge">🔥 HOT</div>
-            <img src="images/Minimalist Sweater.jpg" style="border-radius: 20px;">
-            <div class="product-title" style="margin-top: 15px;">Minimalist Sweater</div>
-            <div class="product-desc">Thiết kế tối giản, tông màu trung tính dễ phối đồ.</div>
-            <div class="price hot-price">350.000đ</div>
-            <div class="product-buttons">
-                <button class="btn-detail" title="Xem chi tiết" onclick="openModal('detail', 70)"><i class="fa-solid fa-eye"></i></button>
-                <button class="btn-buy" title="Mua ngay" onclick="openModal('buy', 70)" style="background: #ff0055; border: none; color: #fff;"><i class="fa-solid fa-bolt"></i></button>
-                <button class="btn-cart" title="Thêm giỏ" onclick="openModal('cart', 70)"><i class="fa-solid fa-cart-plus"></i></button>
-            </div>
-        </div>
-
-        <div class="product-card glass hot-card product-item" data-category="jeans">
-            <div class="hot-badge">🔥 HOT</div>
-            <img src="images/90s Baggy Jeans.jpg" style="border-radius: 20px;">
-            <div class="product-title" style="margin-top: 15px;">90s Baggy Jeans</div>
-            <div class="product-desc">Form quần rộng thùng thình đặc trưng thập niên 90.</div>
-            <div class="price hot-price">480.000đ</div>
-            <div class="product-buttons">
-                <button class="btn-detail" title="Xem chi tiết" onclick="openModal('detail', 71)"><i class="fa-solid fa-eye"></i></button>
-                <button class="btn-buy" title="Mua ngay" onclick="openModal('buy', 71)" style="background: #ff0055; border: none; color: #fff;"><i class="fa-solid fa-bolt"></i></button>
-                <button class="btn-cart" title="Thêm giỏ" onclick="openModal('cart', 71)"><i class="fa-solid fa-cart-plus"></i></button>
-            </div>
-        </div>
-    </div>
+    <% 
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            if (rsHot != null) rsHot.close();
+            if (psHot != null) psHot.close();
+            if (connHot != null) connHot.close();
+        }
+    %>
+</div>
 </div>
 
 <!-- ABOUT -->
@@ -781,91 +682,63 @@ và xu hướng thời trang mới nhất.
 <!-- FEEDBACK -->
 
 <div class="container glass review-section">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2>ĐÁNH GIÁ KHÁCH HÀNG</h2>
+        <a href="ReviewController?action=viewAll" style="color: #00f0ff; text-decoration: none; font-size: 1.5rem; transition: 0.3s;">
+            <i class="fa-solid fa-circle-arrow-right"></i>
+        </a>
+    </div>
 
-<h2>ĐÁNH GIÁ KHÁCH HÀNG</h2>
+    <div class="review-grid">
+    <c:choose>
+        <%-- TRƯỜNG HỢP 1: CÓ DỮ LIỆU --%>
+        <c:when test="${not empty top3Reviews}">
+            <c:forEach var="r" items="${top3Reviews}">
+    <div class="review-card glass">
+        <div class="review-top">
+            <img src="images/${not empty r.userAvatar ? r.userAvatar : 'default-user.jpg'}" 
+                 class="review-avatar" 
+                 onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=${r.userName}&background=random';">
+            
+            <div>
+                <h4>${r.userName}</h4>
+                <div class="stars">
+                    <c:forEach begin="1" end="${r.stars}">⭐</c:forEach>
+                </div>
+                <small style="color: #00f0ff; font-size: 0.75rem;">
+                    Phân loại: ${r.productName} | Size: ${r.size} | Màu: ${r.color}
+                </small>
+            </div>
+        </div>
+        
+        <p style="margin-top: 10px;">${r.content}</p>
+        
+        <c:if test="${not empty r.image}">
+            <div class="review-images">
+                <img src="uploads/reviews/${r.image}" class="feedback-img" onclick="openLightbox(this.src)" onerror="this.style.display='none'">
+            </div>
+        </c:if>
+    </div>
+</c:forEach>
+        </c:when>
 
-<div class="review-grid">
-
-<!-- review 1 -->
-
-<div class="review-card glass">
-
-<div class="review-top">
-
-<img src="img/user1.jpg" class="review-avatar">
-
-<div>
-
-<h4>Nguyễn Minh</h4>
-
-<div class="stars">⭐⭐⭐⭐⭐</div>
-
+        <%-- TRƯỜNG HỢP 2: CHƯA CÓ ĐÁNH GIÁ NÀO --%>
+        <c:otherwise>
+            <div class="glass" style="grid-column: 1 / -1; padding: 40px; text-align: center; border-radius: 20px; opacity: 0.6;">
+                <div style="font-size: 3rem; margin-bottom: 15px; filter: drop-shadow(0 0 10px rgba(0,240,255,0.5));">
+                    <i class="fa-solid fa-comments-slash"></i>
+                </div>
+                <h4 style="color: #fff; margin-bottom: 10px;">Chưa có đánh giá nào</h4>
+                <p style="font-size: 0.9rem; color: rgba(255,255,255,0.5);">
+                    Hãy là người đầu tiên mua hàng và để lại cảm nhận ní ơi!
+                </p>
+            </div>
+        </c:otherwise>
+    </c:choose>
+</div>
 </div>
 
-</div>
 
-<p>
-Áo rất đẹp, vải mát và form chuẩn. 
-Giao hàng nhanh và đóng gói cẩn thận.
-</p>
-
-</div>
-
-
-<!-- review 2 -->
-
-<div class="review-card glass">
-
-<div class="review-top">
-
-<img src="img/user2.jpg" class="review-avatar">
-
-<div>
-
-<h4>Trần Hoàng</h4>
-
-<div class="stars">⭐⭐⭐⭐⭐</div>
-
-</div>
-
-</div>
-
-<p>
-Quần chất lượng tốt, mặc rất thoải mái. 
-Shop tư vấn rất nhiệt tình.
-</p>
-
-</div>
-
-
-<!-- review 3 -->
-
-<div class="review-card glass">
-
-<div class="review-top">
-
-<img src="img/user3.jpg" class="review-avatar">
-
-<div>
-
-<h4>Lê Tuấn</h4>
-
-<div class="stars">⭐⭐⭐⭐⭐</div>
-
-</div>
-
-</div>
-
-<p>
-Sản phẩm giống hình, chất vải tốt. 
-Sẽ tiếp tục ủng hộ shop.
-</p>
-
-</div>
-
-</div>
-
-</div>
 <!-- POPU CART SẢN PHẨM -->
 <div class="glass-overlay" id="productPopup">
     <div class="glass-popup-container">

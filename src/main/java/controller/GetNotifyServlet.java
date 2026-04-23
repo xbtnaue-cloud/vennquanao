@@ -17,13 +17,11 @@ public class GetNotifyServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response) 
             throws ServletException, IOException {
         
-        // 1. Thiết lập tiếng Việt và kiểu dữ liệu JSON
         response.setCharacterEncoding("UTF-8");
         response.setContentType("application/json;charset=UTF-8");
         PrintWriter out = response.getWriter();
         HttpSession session = request.getSession();
         
-        // 2. Lấy ID khách hàng từ Session
         Integer customerId = (Integer) session.getAttribute("customerID");
 
         if (customerId == null) {
@@ -32,46 +30,53 @@ public class GetNotifyServlet extends HttpServlet {
         }
 
         try (Connection conn = DBConnection.getConnection()) {
-            // 3. CÂU SQL TỐI ƯU: 
-            // - Lấy 20 thông báo gần nhất (cả cũ và mới)
-            // - Định dạng ngày giờ đẹp mắt theo kiểu Việt Nam
-            String sql = "SELECT noidung, DATE_FORMAT(created_at, '%H:%i %d/%m') as ngay, is_read " +
-                         "FROM thongbao WHERE khachhang_id = ? ORDER BY id DESC LIMIT 20";
+            // SQL TỐI ƯU: Join với bảng sanpham để lấy ảnh, tên và giá
+            String sql = "SELECT t.noidung, DATE_FORMAT(t.created_at, '%H:%i %d/%m') as ngay, t.is_read, " +
+                         "s.id as sp_id, s.tensp, s.hinhanh, s.gia " +
+                         "FROM thongbao t " +
+                         "LEFT JOIN sanpham s ON t.sanpham_id = s.id " + // Giả định bảng thongbao có cột sanpham_id
+                         "WHERE t.khachhang_id = ? ORDER BY t.id DESC LIMIT 20";
             
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setInt(1, customerId);
             ResultSet rs = ps.executeQuery();
 
-            // 4. Tự xây dựng chuỗi JSON (nhẹ và nhanh)
             StringBuilder json = new StringBuilder("[");
             boolean first = true;
             
             while (rs.next()) {
                 if (!first) json.append(",");
                 
-                // Xử lý chuỗi nội dung để không bị lỗi JSON khi có dấu ngoặc kép hoặc xuống dòng
                 String cleanContent = rs.getString("noidung")
-                        .replace("\\", "\\\\")
-                        .replace("\"", "\\\"")
-                        .replace("\n", " ")
-                        .replace("\r", "");
+                        .replace("\\", "\\\\").replace("\"", "\\\"")
+                        .replace("\n", " ").replace("\r", "");
                 
                 json.append("{");
                 json.append("\"noidung\":\"").append(cleanContent).append("\",");
                 json.append("\"ngay\":\"").append(rs.getString("ngay")).append("\",");
-                json.append("\"isRead\":").append(rs.getInt("is_read")); // Trả về 0 hoặc 1 để JS xử lý độ mờ
-                json.append("}");
+                json.append("\"isRead\":").append(rs.getInt("is_read")).append(",");
                 
+                // THÊM OBJECT SANPHAM VÀO JSON
+                int spId = rs.getInt("sp_id");
+                if (spId > 0) {
+                    json.append("\"sanpham\": {");
+                    json.append("\"id\":").append(spId).append(",");
+                    json.append("\"tensp\":\"").append(rs.getString("tensp")).append("\",");
+                    json.append("\"hinhanh\":\"").append(rs.getString("hinhanh")).append("\",");
+                    json.append("\"gia\":").append(rs.getLong("gia"));
+                    json.append("}");
+                } else {
+                    json.append("\"sanpham\": null");
+                }
+                
+                json.append("}");
                 first = false;
             }
             json.append("]");
-            
-            // 5. Xuất dữ liệu ra cho trình duyệt
             out.print(json.toString());
             
         } catch (Exception e) {
             e.printStackTrace();
-            // Nếu lỗi CSDL thì trả về mảng rỗng để không làm treo giao diện
             out.print("[]");
         }
     }

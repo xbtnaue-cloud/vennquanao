@@ -380,27 +380,26 @@ textarea.glass-input {
         </div>
 
         <div class="glass-panel contact-form">
-            <h2>Gửi tin nhắn cho VennShop</h2>
-            <form action="${pageContext.request.contextPath}/contact" method="POST"> 
-                
-                <div class="input-group">
-                    <input type="text" name="name" class="glass-input" placeholder="Tên của bạn" required>
-                </div>
-                
-                <div class="input-group">
-                    <input type="email" name="email" class="glass-input" placeholder="Địa chỉ Email" required>
-                </div>
-                
-                <div class="input-group">
-                    <textarea name="message" class="glass-input" rows="5" placeholder="Nội dung cần hỗ trợ..." required></textarea>
-                </div>
-                
-                <button type="submit" class="btn-submit">
-                    <i class="fas fa-paper-plane"></i> Gửi Liên Hệ
-                </button>
-
-            </form>
+    <h2>Gửi tin nhắn cho VennShop</h2>
+    <form id="formLienHe"> 
+        <div class="input-group">
+            <input type="text" name="name" id="name" class="glass-input" placeholder="Tên của bạn" 
+                   value="<%= (session.getAttribute("customerName") != null) ? session.getAttribute("customerName") : "" %>" required>
         </div>
+        
+        <div class="input-group">
+            <input type="email" name="email" id="email" class="glass-input" placeholder="Địa chỉ Email" required>
+        </div>
+        
+        <div class="input-group">
+            <textarea name="message" id="message" class="glass-input" rows="5" placeholder="Ní cần hỗ trợ gì nhắn Shop tại đây nhé..." required></textarea>
+        </div>
+        
+        <button type="button" onclick="guiLienHe()" class="btn-submit">
+            <i class="fas fa-paper-plane"></i> Gửi Liên Hệ
+        </button>
+    </form>
+</div>
 
     </div>
 
@@ -461,6 +460,63 @@ textarea.glass-input {
         toast.classList.add('active');
         setTimeout(() => { toast.classList.remove('active'); }, 4000);
     <% } %>
+    
+ // 2. LOGIC GỬI LIÊN HỆ VÀO HỆ THỐNG CHAT
+    function guiLienHe() {
+        const name = document.getElementById("name").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const message = document.getElementById("message").value.trim();
+        const toast = document.getElementById('neonToast');
+        const toastMsg = document.getElementById('toastMsg');
+
+        // Kiểm tra đăng nhập (Vì hệ thống chat dựa trên customerID)
+        const IS_LOGGED = <%= (session.getAttribute("customerID") != null) ? "true" : "false" %>;
+        
+        if (!IS_LOGGED) {
+            toastMsg.innerText = "Ní ơi, đăng nhập mới nhắn tin được nha!";
+            toast.style.borderColor = "#ff4d4d"; // Đổi sang màu đỏ cảnh báo
+            toast.classList.add('active');
+            setTimeout(() => { toast.classList.remove('active'); }, 3000);
+            return;
+        }
+
+        if (!name || !email || !message) {
+            alert("Ní điền đủ thông tin giúp Shop nhé!");
+            return;
+        }
+
+        // Hợp nhất nội dung tin nhắn để Admin biết khách nhắn từ trang Liên Hệ
+        const fullContent = "[LIÊN HỆ MỚI] - Email: " + email + " \n Nội dung: " + message;
+
+        const params = new URLSearchParams();
+        params.append('noidung', fullContent);
+
+        fetch('${pageContext.request.contextPath}/SendTinNhanServlet', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: params.toString()
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === "success") {
+                // Hiện thông báo Neon rực rỡ
+                toastMsg.innerText = "Đã gửi! Shop sẽ rep ní trong mục Thông báo nhé.";
+                toast.style.borderColor = "#00f0ff";
+                toast.classList.add('active');
+                
+                // Xóa trống ô nội dung
+                document.getElementById("message").value = "";
+                
+                setTimeout(() => { toast.classList.remove('active'); }, 4000);
+            } else {
+                alert("Lỗi gửi tin: " + data.message);
+            }
+        })
+        .catch(err => {
+            console.error("Lỗi kết nối:", err);
+            alert("Không thể kết nối máy chủ ní ơi!");
+        });
+    }
 </script>
 
 </body>

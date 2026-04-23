@@ -69,18 +69,7 @@
     overflow: hidden;
     animation: slideInDown 0.8s cubic-bezier(0.23, 1, 0.32, 1);
 }
-.search-header::before {
-    content: "";
-    position: absolute;
-    top: 0; left: -100%;
-    width: 100%; height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.1), transparent);
-    transition: 0.5s;
-    animation: shine 3s infinite;
-}
-@keyframes shine {
-    to { left: 100%; }
-}
+
 
 @keyframes slideInDown {
     from { opacity: 0; transform: translateY(-30px); }
@@ -218,6 +207,55 @@ glass-card:hover .card-img-wrapper img {
 .btn-glass:active {
     transform: translateY(0);
 }
+/* Container chứa 2 nút */
+.product-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* Chia đôi 50/50 */
+    gap: 10px;
+    margin-top: auto; /* Đẩy xuống đáy card */
+    padding-top: 15px;
+}
+
+/* Tùy chỉnh chung cho nút trong card */
+.btn-action {
+    padding: 10px 5px;
+    border-radius: 12px;
+    font-size: 11px; /* Chữ nhỏ lại xíu để vừa khung 2 nút */
+    font-weight: 800;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: none;
+}
+
+/* Nút Thêm Giỏ - Kiểu viền Cyan */
+.btn-cart-search {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(0, 240, 255, 0.4);
+    color: #00f0ff;
+}
+
+.btn-cart-search:hover {
+    background: rgba(0, 240, 255, 0.15);
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0, 240, 255, 0.2);
+}
+
+/* Nút Mua Ngay - Kiểu Cyan đậm */
+.btn-buy-search {
+    background: #00f0ff;
+    color: #000;
+}
+
+.btn-buy-search:hover {
+    background: #5effff;
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 8px 25px rgba(0, 240, 255, 0.5);
+}
 
 /* Khung ngoài Liquid Glass cho phần không tìm thấy */
 /* KHUNG THÔNG BÁO KHÔNG TÌM THẤY */
@@ -299,21 +337,25 @@ glass-card:hover .card-img-wrapper img {
         </div>
     </div>
 <% } else { 
-            for (Map<String, Object> p : results) { %>
-                <div class="glass-card">
-                    <div class="card-img-wrapper">
-                      <img src="/Vennshop/images/<%= p.get("img") %>">
-                    </div>
-                    <h3><%= p.get("name") %></h3>
-                    <%-- Định dạng giá tiền Việt Nam --%>
-                    <p class="neon-text">
-                        <%= String.format("%,.0f", (Double)p.get("price")) %>đ
-                    </p>
-                    <%-- Gọi openModal với ID thật từ Database --%>
-                    <button class="btn-glass" onclick="openModal('detail', <%= p.get("id") %>)">
-                        CHI TIẾT
-                    </button>
-                </div>
+	for (Map<String, Object> p : results) { %>
+    <div class="glass-card">
+        <div class="card-img-wrapper" onclick="openModal('detail', <%= p.get("id") %>)" style="cursor: pointer;">
+          <img src="/Vennshop/images/<%= p.get("img") %>">
+        </div>
+        <h3><%= p.get("name") %></h3>
+        <p class="neon-text">
+            <%= String.format("%,.0f", (Double)p.get("price")) %>đ
+        </p>
+        
+        <div class="product-buttons">
+            <button class="btn-action btn-cart-search" onclick="openModal('cart', <%= p.get("id") %>)">
+                <i class="fa-solid fa-cart-plus"></i> THÊM GIỎ
+            </button>
+            <button class="btn-action btn-buy-search" onclick="openModal('buy', <%= p.get("id") %>)">
+                <i class="fa-solid fa-bolt"></i> MUA NGAY
+            </button>
+        </div>
+    </div>
             <% } 
         } %>
         </div>

@@ -266,7 +266,7 @@ body {
     <div class="glass-panel cta">
         <h2>Khám phá bộ sưu tập mới</h2>
         <p>Những mẫu quần áo thời trang mới nhất đang chờ bạn lên đồ.</p>
-        <a href="quan.jsp" class="btn-neon">
+        <a href="products.jsp" class="btn-neon">
             <i class="fas fa-shopping-bag"></i> MUA NGAY
         </a>
     </div>

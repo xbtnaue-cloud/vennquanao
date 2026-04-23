@@ -544,70 +544,95 @@ body {
     text-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
 }
 
-/* ===== 8. NEON BUTTON SYSTEM (CỰC KỲ CHI TIẾT) ===== */
-.product-buttons, .product-buy-cart {
-    display: flex;
+/* ===== 8. NEON BUTTON SYSTEM (LIQUID GLASS EDITION) ===== */
+.product-buttons {
+    display: grid;
+    /* Chia 2 cột bằng chằn chặn 50/50 */
+    grid-template-columns: 1fr 1fr; 
     gap: 10px;
-    justify-content: center;
-    margin-top: 10px;
-}
-
-.product-buy-cart {
-    margin-top: 8px;
+    margin-top: 20px;
     width: 100%;
 }
 
-.product-buttons button, .product-buy-cart button {
-    width: 45px; /* Ép nút thành hình vuông hoặc bo tròn */
-    height: 45px;
-    padding: 0;
+.product-buttons button {
+    /* Bỏ cái width 45px cũ đi để nó tự dãn theo grid */
+    height: 45px; 
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 12px; /* Hoặc 50% nếu muốn nút tròn */
-    font-size: 18px; /* Tăng kích thước icon */
+    gap: 8px;
+    border-radius: 14px; /* Bo góc mượt hơn xíu */
+    
+    font-size: 11.5px; 
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    
     cursor: pointer;
-    transition: 0.3s all cubic-bezier(0.4, 0, 0.2, 1);
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: white;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    white-space: nowrap;
+    position: relative;
+    overflow: hidden;
 }
 
-/* Nút Chi tiết (Xanh Cyan) */
-.btn-detail:hover {
-    color: #00f0ff;
-    border-color: #00f0ff;
-    background: rgba(0, 240, 255, 0.1);
-    box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
-    transform: translateY(-3px);
+.product-title {
+    text-align: center;
+    width: 100%;
+    margin-top: 15px;
+    font-weight: 700;
+    
+    /* CHIÊU FIX: Ép độ cao cố định và ẩn chữ thừa */
+    display: -webkit-box;
+   
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    height: 48px; /* Độ cao chuẩn cho 2 dòng chữ */
+    line-height: 1.4;
+}
+/* NÚT THÊM GIỎ - PHONG CÁCH KÍNH LỎNG (LIQUID) */
+.btn-cart {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(0, 240, 255, 0.3) !important;
+    color: #00f0ff !important;
+    backdrop-filter: blur(10px);
 }
 
-/* Nút Mua ngay - Cam Neon */
-.btn-buy:hover {
-    background: rgba(255, 126, 95, 0.15);
-    border-color: #ff7e5f;
-    color: #ff7e5f;
-    box-shadow: 0 0 15px rgba(255, 126, 95, 0.4);
-}
-
-/* Nút Thêm giỏ - Đỏ Neon */
 .btn-cart:hover {
-    color: #ff3d54;
-    border-color: #ff3d54;
-    background: rgba(255, 61, 84, 0.1);
-    box-shadow: 0 0 15px rgba(255, 61, 84, 0.4);
-    transform: translateY(-3px);
-}
-.product-buttons button:active {
-    transform: scale(0.9);
+    background: rgba(0, 240, 255, 0.15) !important;
+    border-color: #00f0ff !important;
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0, 240, 255, 0.25);
 }
 
-/* Nút Chi tiết/Xem thêm - Xanh Neon */
-.btn-detail:hover {
-    background: rgba(0, 240, 255, 0.15);
-    border-color: #00f0ff;
-    color: #00f0ff;
-    box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+/* NÚT MUA NGAY - PHONG CÁCH NEON GLOW */
+.btn-buy {
+    background: #00f0ff !important;
+    border: none !important;
+    color: #000 !important;
+    box-shadow: 0 4px 15px rgba(0, 240, 255, 0.4);
+}
+
+.btn-buy:hover {
+    background: #5effff !important;
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 0 10px 25px rgba(0, 240, 255, 0.6);
+}
+
+/* Hiệu ứng click nhấn xuống */
+.product-buttons button:active {
+    transform: scale(0.95) translateY(0);
+}
+
+/* Hiệu ứng ánh sáng quét nhẹ qua nút (tùy chọn cho sang) */
+.btn-buy::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%; width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    transition: 0.5s;
+}
+.btn-buy:hover::after {
+    left: 100%;
 }
 
 /* Badge HOT */
@@ -1358,101 +1383,30 @@ body {
 ════════════════════════════════ */
 #lm-fab {
   position: fixed !important;
-  bottom: 28px !important;
-  right: 28px !important;
-  z-index: 2147483647 !important;
-  width: 60px; /* Tăng nhẹ kích thước cho đẹp */
-  height: 60px;
+  bottom: 25px !important;
+  right: 25px !important;
+  z-index: 2147483647 !important; /* Đảm bảo luôn nằm trên cùng */
+  
+  /* CỐ ĐỊNH: Bỏ animation và float */
+  float: none !important;
+  animation: none !important;
+  
+  /* Giữ nguyên LAYOUT */
+  width: 60px; height: 60px;
   border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, rgba(0, 40, 80, 0.8), rgba(0, 10, 30, 0.9)) !important;
-  backdrop-filter: blur(20px) !important;
-  -webkit-backdrop-filter: blur(20px) !important;
-  border: 2px solid rgba(0, 229, 255, 0.6) !important;
-  cursor: pointer !important;
+  background: #001a2c !important; /* Màu nền gốc */
+  border: 2px solid #00e5ff !important; /* Viền gốc */
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4) !important;
   
-  /* Hiệu ứng bay nhẹ nhàng */
-  animation: lmFloating 3s ease-in-out infinite, lmFabIn .55s cubic-bezier(.34,1.56,.64,1) both;
-  
+  /* Căn giữa chuẩn */
   display: flex !important;
-  align-items: center;
-  justify-content: center;
-  transition: all .3s cubic-bezier(.34,1.56,.64,1) !important;
+  align-items: center; justify-content: center;
+  cursor: pointer;
+  
+  /* XÓA transition (để phản hồi tức thì khi mở/đóng, không delay) */
+  transition: none !important;
 }
-#lm-fab-glow {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  background: var(--neon-primary);
-  filter: blur(15px);
-  opacity: 0.4;
-  z-index: -1;
-  animation: lmPulseGlow 2s ease-in-out infinite;
-}
-#lm-fab-icon {
-  font-family: 'Cormorant Garamond', serif !important;
-  font-size: 28px !important;
-  color: #00e5ff !important;
-  text-shadow: 0 0 15px rgba(0, 229, 255, 0.8);
-  line-height: 1;
-  display: block;
-}
-@keyframes lmFloating {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
-}
-
-@keyframes lmPulseGlow {
-  0%, 100% { transform: scale(1); opacity: 0.3; }
-  50% { transform: scale(1.3); opacity: 0.6; }
-}
-
-@keyframes lmFabIn {
-  from { transform: scale(0) rotate(-180deg); opacity: 0; }
-  to   { transform: scale(1) rotate(0deg); opacity: 1; }
-}
-
-/* HOVER EFFECT */
-#lm-fab:hover {
-  transform: scale(1.15) rotate(15deg) !important;
-  border-color: #ffffff !important;
-  box-shadow: 0 0 30px rgba(0, 229, 255, 0.8) !important;
-}
-
-#lm-fab:hover #lm-fab-icon {
-  color: #fff !important;
-  text-shadow: 0 0 20px #00e5ff;
-}
-
-/* Xóa bỏ CSS của lm-badge cũ nếu còn */
-#lm-badge { display: none !important; }
-@keyframes lmFabIn {
-  from { transform: scale(0) rotate(-180deg) !important; opacity: 0; }
-  to   { transform: scale(1) rotate(0deg)   !important; opacity: 1; }
-}
-#lm-fab:hover {
-  transform: scale(1.10) !important;
-  box-shadow:
-    0 0 40px rgba(0, 229, 255, 0.65),
-    0 8px 32px rgba(0, 0, 0, 0.40),
-    0 1.5px 0 rgba(0, 229, 255, 0.50) inset !important;
-}
-
-#lm-fab-icon { font-size: 22px; display: block; text-align: center; line-height: 54px; }
-
-#lm-badge {
-  position: absolute !important;
-  top: -3px !important; right: -3px !important;
-  width: 18px; height: 18px; border-radius: 50%;
-  background: linear-gradient(135deg, #00e5ff, #0077b6) !important;
-  font-size: 10px; color: #001428 !important;
-  font-family: 'DM Sans', sans-serif !important;
-  font-weight: 600 !important;
-  display: flex !important; align-items: center; justify-content: center;
-  border: 2px solid rgba(0, 10, 30, 0.80) !important;
-  box-shadow: 0 0 10px rgba(0, 229, 255, 0.70) !important;
-}
-
+#lm-fab-glow, #lm-badge { display: none !important; }
 /* ════════════════════════════════
    POPUP CONTAINER
 ════════════════════════════════ */
@@ -1877,4 +1831,52 @@ body {
 #lm-powered b {
   color: #00e5ff !important; font-weight: 500 !important;
   text-shadow: 0 0 8px rgba(0, 229, 255, 0.40) !important;
+}
+/* Style cho nút size bình thường */
+.size-item {
+    cursor: pointer;
+    transition: 0.3s;
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+/* Style cho nút khi HẾT HÀNG */
+.size-item.out-of-stock {
+    opacity: 0.2;            /* Làm mờ hẳn đi */
+    pointer-events: none;    /* Không cho click vào */
+    background: #222 !important;
+    position: relative;
+}
+
+/* Thêm dấu gạch chéo cho đúng chất "hết hàng" (tùy chọn) */
+.size-item.out-of-stock::after {
+    content: "";
+    position: absolute;
+    top: 50%; left: 10%;
+    width: 80%; height: 1px;
+    background: rgba(255,255,255,0.5);
+    transform: rotate(-45deg);
+}
+
+
+/* Khống chế ảnh feedback ở trang chủ */
+.review-images {
+    margin-top: 15px;
+    display: flex;
+    gap: 10px;
+    overflow: hidden;
+}
+
+.feedback-img {
+    width: 120px;          /* Chiều rộng cố định vừa phải */
+    height: 120px;         /* Chiều cao bằng chiều rộng để tạo hình vuông */
+    object-fit: cover;     /* Cắt ảnh thông minh không bị méo */
+    border-radius: 12px;   /* Bo góc cho mượt */
+    border: 1px solid rgba(0, 240, 255, 0.2); /* Viền neon nhẹ */
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.feedback-img:hover {
+    transform: scale(1.05); /* Hiệu ứng phóng to nhẹ khi di chuột vào */
+    border-color: var(--primary);
 }

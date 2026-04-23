@@ -36,20 +36,21 @@
 
         /* Khối Liquid Glass */
         .glass-container {
-            position: relative; 
-            width: 450px; 
-            height: 550px; 
-            z-index: 10; 
-            border-radius: 40px;
-            background: var(--glass-white); 
-            backdrop-filter: blur(25px); 
-            -webkit-backdrop-filter: blur(25px);
-            border: 1px solid rgba(255, 255, 255, 0.1); 
-            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.4);
-            display: flex;
-            flex-direction: column;
-            overflow: hidden; 
-        }
+    position: relative; 
+    width: 450px; 
+    height: auto; /* Thay 550px thành auto */
+    z-index: 10; 
+    border-radius: 40px;
+    background: var(--glass-white); 
+    backdrop-filter: blur(25px); 
+    -webkit-backdrop-filter: blur(25px);
+    border: 1px solid rgba(255, 255, 255, 0.1); 
+    box-shadow: 0 25px 45px rgba(0, 0, 0, 0.4);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden; 
+    padding-bottom: 20px; /* Thêm để cân bằng đáy */
+}
 
         .scrollable-content {
             flex: 1;
@@ -189,19 +190,10 @@
                     </div>
                 <% } %>
                 
-                <a href="#" class="forgot-pass">Bạn quên mật khẩu?</a>
+                <a href="quen-mat-khau.jsp" class="forgot-pass">Bạn quên mật khẩu?</a>
                 
                 <div class="register-now">
                     Bạn chưa có tài khoản? <a href="register.jsp">Đăng Ký Ngay</a>
-                </div>
-                
-                <div class="social-section">
-                    <p class="social-text">HOẶC ĐĂNG NHẬP QUA</p>
-                    <div class="social-buttons">
-                        <a href="#" class="btn-social"><i class="fab fa-google"></i></a>
-                        <a href="#" class="btn-social"><i class="fab fa-facebook-f"></i></a>
-                        <a href="#" class="btn-social"><i class="fab fa-apple"></i></a>
-                    </div>
                 </div>
             </form>
         </div>

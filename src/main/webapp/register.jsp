@@ -34,20 +34,21 @@
         @keyframes float { 0% { transform: translateY(0px) scale(1); } 100% { transform: translateY(30px) scale(1.1); } }
 
         .glass-container {
-            position: relative; 
-            width: 450px; 
-            height: 580px; 
-            z-index: 10; 
-            border-radius: 40px;
-            background: var(--glass-white); 
-            backdrop-filter: blur(25px); 
-            -webkit-backdrop-filter: blur(25px);
-            border: 1px solid rgba(255, 255, 255, 0.1); 
-            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.4);
-            display: flex;
-            flex-direction: column;
-            overflow: hidden; 
-        }
+    position: relative; 
+    width: 450px; 
+    height: auto; /* Thay 580px thành auto để tự cân bằng */
+    z-index: 10; 
+    border-radius: 40px;
+    background: var(--glass-white); 
+    backdrop-filter: blur(25px); 
+    -webkit-backdrop-filter: blur(25px);
+    border: 1px solid rgba(255, 255, 255, 0.1); 
+    box-shadow: 0 25px 45px rgba(0, 0, 0, 0.4);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-bottom: 40px; /* Thêm padding đáy cho thoáng */
+}
 
         .scrollable-content {
             flex: 1;
@@ -135,15 +136,6 @@
                 <% } %>
 
                 <div class="login-link">Bạn đã có tài khoản? <a href="login.jsp">Đăng Nhập</a></div>
-
-                <div class="social-section">
-                    <p class="social-text">HOẶC ĐĂNG KÝ QUA</p>
-                    <div class="social-buttons">
-                        <a href="#" class="btn-social"><i class="fab fa-google"></i></a>
-                        <a href="#" class="btn-social"><i class="fab fa-facebook-f"></i></a>
-                        <a href="#" class="btn-social"><i class="fab fa-apple"></i></a>
-                    </div>
-                </div>
             </form>
         </div>
     </div>

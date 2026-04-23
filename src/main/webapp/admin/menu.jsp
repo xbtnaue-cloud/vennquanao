@@ -186,61 +186,108 @@ body::-webkit-scrollbar{
     transform:translateX(4px);
 
 }
-/* USER GLASS */
-
-.user-glass{
-
-    margin:10px 0 20px 0;
-    padding:12px;
-
-    border-radius:16px;
-
-    background:rgba(255,255,255,0.08);
-
-    backdrop-filter:blur(15px);
-
-    border:1px solid rgba(255,255,255,0.3);
-
-    box-shadow:
-        inset 0 1px 2px rgba(255,255,255,0.5),
-        0 8px 20px rgba(0,0,0,0.4);
-
-    font-size:13px;
-
+/* NÂNG CẤP USER GLASS */
+.user-glass {
+    position: relative;
+    margin: 10px 0 25px 0;
+    padding: 15px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    overflow: hidden;
+    transition: 0.3s;
 }
 
-/* hiệu ứng lăng kính */
-
-.user-glass::before{
-
-    content:"";
-
-    position:absolute;
-
-    inset:0;
-
-    border-radius:16px;
-
-    background:linear-gradient(
-        120deg,
-        rgba(255,255,255,0.5),
-        rgba(255,255,255,0.05),
-        rgba(255,255,255,0.4)
-    );
-
-    opacity:0.25;
-
-    pointer-events:none;
-
+.user-glass:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.4);
 }
 
-.user-name{
-    margin-bottom:4px;
+/* Tạo vòng tròn Avatar giả */
+.user-avatar {
+    width: 45px;
+    height: 45px;
+    background: linear-gradient(135deg, #6e8efb, #a7a7af);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: white;
+    font-size: 18px;
+    text-transform: uppercase;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    flex-shrink: 0;
 }
 
-.user-role{
-    color:#9be7ff;
-    font-weight:500;
+.user-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.user-name {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 130px;
+}
+
+/* Style cho Badge của Role */
+.user-role-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    width: fit-content;
+}
+
+/* Màu sắc theo từng Role */
+.role-admin {
+    background: rgba(255, 71, 87, 0.2);
+    color: #ff4757;
+    border: 1px solid rgba(255, 71, 87, 0.3);
+}
+
+.role-manager {
+    background: rgba(46, 213, 115, 0.2);
+    color: #2ed573;
+    border: 1px solid rgba(46, 213, 115, 0.3);
+}
+
+.role-default {
+    background: rgba(112, 161, 255, 0.2);
+    color: #70a1ff;
+    border: 1px solid rgba(112, 161, 255, 0.3);
+}
+
+/* Hiệu ứng ánh sáng quét qua (Shine effect) */
+.user-glass::after {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+    transform: rotate(45deg);
+    animation: shine 5s infinite;
+}
+
+@keyframes shine {
+    0% { transform: translateX(-100%) rotate(45deg); }
+    20%, 100% { transform: translateX(100%) rotate(45deg); }
 }
 </style>
 
@@ -251,133 +298,118 @@ body::-webkit-scrollbar{
 
 <h3>️MENU HỆ THỐNG️</h3>
 <div class="user-glass">
-    <div class="user-name">
-        User: <%=session.getAttribute("username")%>
+    <% 
+        String username = (String)session.getAttribute("username");
+        String displayRole = (String)session.getAttribute("role");
+        // Lấy chữ cái đầu làm avatar
+        String firstLetter = (username != null && !username.isEmpty()) ? username.substring(0,1) : "?";
+        
+        // Xác định class cho badge
+        String roleClass = "role-default";
+        if("admin".equalsIgnoreCase(displayRole)) roleClass = "role-admin";
+        else if("manager".equalsIgnoreCase(displayRole)) roleClass = "role-manager";
+    %>
+    
+    <div class="user-avatar">
+        <%= firstLetter %>
     </div>
 
-    <div class="user-role">
-        Role: <%=session.getAttribute("role")%>
+    <div class="user-info">
+        <div class="user-name" title="<%= username %>">
+            <%= username %>
+        </div>
+        <div class="user-role-badge <%= roleClass %>">
+            <i class="fas fa-shield-alt" style="font-size: 8px;"></i> <%= displayRole %>
+        </div>
     </div>
 </div>
 <ul>
+    <li>
+        <a href="${pageContext.request.contextPath}/admin/dashboard.jsp" class="<%= uri.contains("dashboard")?"active":"" %>">
+            Dashboard
+        </a>
+    </li>
 
-<li>
-<a href="dashboard.jsp" class="<%= uri.contains("dashboard")?"active":"" %>">
-Dashboard
-</a>
-</li>
+    <% if("admin".equals(role) || "manager".equals(role)){ %>
+    <li class="menu-title">SẢN PHẨM</li>
 
+    <li>
+        <a href="${pageContext.request.contextPath}/admin/products.jsp" class="<%= uri.contains("products")?"active":"" %>">
+            Sản phẩm
+        </a>
+    </li>
 
-<% if("admin".equals(role) || "manager".equals(role)){ %>
-<li class="menu-title">SẢN PHẨM</li>
+    <li>
+        <a href="${pageContext.request.contextPath}/ReviewController?action=adminView" 
+           class="<%= (uri.contains("admin_reviews") || uri.contains("ReviewController")) ? "active" : "" %>">
+            Quản lý Đánh giá
+        </a>
+    </li>
+    <% } %>
 
-<li>
-<a href="danhmuc.jsp" class="<%= uri.contains("danhmuc")?"active":"" %>">
-Danh mục
-</a>
-</li>
+    <li class="menu-title">ĐƠN HÀNG</li>
 
-<li>
-<a href="products.jsp" class="<%= uri.contains("products")?"active":"" %>">
-Sản phẩm
-</a>
-</li>
+    <li>
+        <a href="${pageContext.request.contextPath}/admin/orders.jsp" class="<%= uri.contains("orders")?"active":"" %>">
+            Đơn hàng
+        </a>
+    </li>
 
-<li>
-<a href="product_detail.jsp" class="<%= uri.contains("product_detail")?"active":"" %>">
-Chi tiết sản phẩm
-</a>
-</li>
+    <li>
+        <a href="${pageContext.request.contextPath}/admin/cart.jsp" class="<%= uri.contains("cart")?"active":"" %>">
+            Giỏ hàng
+        </a>
+    </li>
 
-<li>
-<a href="size.jsp" class="<%= uri.contains("size")?"active":"" %>">
-Size
-</a>
-</li>
+    <li class="menu-title">KHÁCH HÀNG</li>
 
-<li>
-<a href="mau.jsp" class="<%= uri.contains("mau")?"active":"" %>">
-Màu sắc
-</a>
-</li>
+    <li>
+        <a href="${pageContext.request.contextPath}/admin/customers.jsp" class="<%= uri.contains("customers")?"active":"" %>">
+            Tài Khoản Khách Hàng
+        </a>
+    </li>
+    
+    <li>
+        <a href="${pageContext.request.contextPath}/admin/admin_contact.jsp" class="<%= uri.contains("admin_contact") ? "active":"" %>">
+            <i class="fas fa-envelope-open-text"></i> Tin nhắn liên hệ
+        </a>
+    </li>
 
-<% } %>
+    <% if("admin".equals(role)){ %>
+    <li class="menu-title">HỆ THỐNG</li>
 
+    <li>
+        <a href="${pageContext.request.contextPath}/admin/statistics.jsp" class="<%= uri.contains("statistics")?"active":"" %>">
+            Thống kê
+        </a>
+    </li>
 
-<li class="menu-title">ĐƠN HÀNG</li>
+    <li>
+        <a href="${pageContext.request.contextPath}/admin/revenue.jsp" class="<%= uri.contains("revenue")?"active":"" %>">
+            Doanh thu
+        </a>
+    </li>
 
-<li>
-<a href="orders.jsp" class="<%= uri.contains("orders")?"active":"" %>">
-Đơn hàng
-</a>
-</li>
+    <li>
+        <a href="${pageContext.request.contextPath}/admin/admin_promos.jsp" class="<%= uri.contains("admin_promos")?"active":"" %>">
+            Quản lý Mã giảm giá
+        </a>
+    </li>
 
-<li>
-<a href="order_detail.jsp" class="<%= uri.contains("order_detail")?"active":"" %>">
-Chi tiết đơn
-</a>
-</li>
+    <li>
+        <a href="${pageContext.request.contextPath}/admin/users.jsp" class="<%= uri.contains("users")?"active":"" %>">
+            Phân quyền
+        </a>
+    </li>
+    <% } %>
 
-<li>
-<a href="cart.jsp" class="<%= uri.contains("cart")?"active":"" %>">
-Giỏ hàng
-</a>
-</li>
+    <li style="margin-top:15px;">
+        <a href="${pageContext.request.contextPath}/LogoutServlet" class="logout-btn">
+            Đăng xuất
+        </a>
+    </li>
 
-
-<li class="menu-title">KHÁCH HÀNG</li>
-
-<li>
-<a href="customers.jsp" class="<%= uri.contains("customers")?"active":"" %>">
-Tài Khoản Khách Hàng
-</a>
-</li>
-<li>
-    <a href="admin_contact.jsp" class="<%= uri.contains("admin_contact") ? "active":"" %>">
-        <i class="fas fa-envelope-open-text"></i> Tin nhắn liên hệ
-    </a>
-</li>
-
-<% if("admin".equals(role)){ %>
-
-<li class="menu-title">HỆ THỐNG</li>
-
-<li>
-<a href="statistics.jsp" class="<%= uri.contains("statistics")?"active":"" %>">
-Thống kê
-</a>
-</li>
-
-<li>
-<a href="revenue.jsp" class="<%= uri.contains("revenue")?"active":"" %>">
-Doanh thu
-</a>
-</li>
-
-<li>
-    <a href="admin_promos.jsp" class="<%= uri.contains("admin_promos")?"active":"" %>">
-        Quản lý Mã giảm giá
-    </a>
-</li>
-
-
-<li>
-<a href="users.jsp" class="<%= uri.contains("users")?"active":"" %>">
-Phân quyền
-</a>
-</li>
-
-<% } %>
-
-
-<li style="margin-top:15px;">
-<a href="../LogoutServlet" class="logout-btn">
-Đăng xuất
-</a>
-</li>
-
-<li style="height:150px;"></li>
-
+    <li style="height:150px;"></li>
 </ul>
 
 </div>

@@ -1,9 +1,89 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ page import="java.sql.*, util.DBConnection, java.util.*" %>
 <jsp:include page="header.jsp"/>
-
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="css/style.css">
 
+<%
+    // --- KẾT NỐI VÀ TRUY VẤN DATABASE ---
+    Connection conn = null;
+    PreparedStatement ps = null;
+    ResultSet rs = null;
+    List<Map<String, Object>> listQuan = new ArrayList<>();
+
+    try {
+        conn = DBConnection.getConnection();
+        
+        // Truy vấn các sản phẩm thuộc danh mục Quần hoặc tên có chữ "Quần"
+        String sql = "SELECT sp.*, dm.tendanhmuc FROM sanpham sp " +
+                     "JOIN danhmuc dm ON sp.danhmuc_id = dm.id " +
+                     "WHERE dm.tendanhmuc LIKE ? OR sp.tensp LIKE ?";
+        
+        ps = conn.prepareStatement(sql);
+        ps.setString(1, "%Quần%");
+        ps.setString(2, "%Quần%");
+        
+        rs = ps.executeQuery();
+
+        while (rs.next()) {
+            Map<String, Object> p = new HashMap<>();
+            p.put("id", rs.getInt("id"));
+            p.put("tensp", rs.getString("tensp"));
+            p.put("gia", rs.getDouble("gia"));
+            p.put("hinhanh", rs.getString("hinhanh"));
+            p.put("mota", rs.getString("mota"));
+
+            // PHÂN LOẠI data-cat ĐỂ JAVASCRIPT LỌC
+            String dm = rs.getString("tendanhmuc").toLowerCase();
+            String ten = rs.getString("tensp").toLowerCase();
+            String dataCat = "khac"; 
+
+            if (dm.contains("jean") || ten.contains("jean")) {
+                dataCat = "jeans";
+            } else if (dm.contains("kaki") || ten.contains("kaki")) {
+                dataCat = "kaki";
+            } else if (dm.contains("short") || ten.contains("short") || ten.contains("đùi")) {
+                dataCat = "short";
+            } else if (dm.contains("jogger") || ten.contains("jogger") || ten.contains("nỉ")) {
+                dataCat = "jogger";
+            }
+            
+            p.put("dataCat", dataCat);
+            listQuan.add(p);
+        }
+    } catch (Exception e) { e.printStackTrace(); } 
+    finally {
+        if (rs != null) rs.close();
+        if (ps != null) ps.close();
+        if (conn != null) conn.close();
+    }
+%>
+<%
+    List<Map<String, Object>> listNewArrivals = new ArrayList<>();
+    try {
+        if (conn == null || conn.isClosed()) conn = DBConnection.getConnection();
+        
+        // Lấy 4 sản phẩm mới nhất thuộc danh mục Quần
+        String sqlNew = "SELECT sp.* FROM sanpham sp " +
+                        "JOIN danhmuc dm ON sp.danhmuc_id = dm.id " +
+                        "WHERE dm.tendanhmuc LIKE ? " +
+                        "ORDER BY sp.id DESC LIMIT 4";
+        
+        ps = conn.prepareStatement(sqlNew);
+        ps.setString(1, "%Quần%");
+        rs = ps.executeQuery();
+
+        while (rs.next()) {
+            Map<String, Object> p = new HashMap<>();
+            p.put("id", rs.getInt("id"));
+            p.put("tensp", rs.getString("tensp"));
+            p.put("gia", rs.getDouble("gia"));
+            p.put("hinhanh", rs.getString("hinhanh"));
+            listNewArrivals.add(p);
+        }
+    } catch (Exception e) { e.printStackTrace(); }
+%>
 <style>
 html, body{
     overflow-y: scroll; 
@@ -35,7 +115,7 @@ body {
     margin-bottom: 60px;
     border-radius: 35px;
     /* Bạn có thể đổi đường dẫn ảnh nền tại đây */
-    background: url("images/banner-quan.jpg") center/cover no-repeat, 
+    background: url("images/bannerquan.jpg") center/cover no-repeat, 
                 linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.01));
     display: flex;
     flex-direction: column;
@@ -48,14 +128,7 @@ body {
     border: 1px solid rgba(255,255,255,0.1);
 }
 
-.banner::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.4);
-    backdrop-filter: blur(5px);
-    z-index: 1;
-}
+
 
 .banner-content {
     position: relative;
@@ -94,25 +167,29 @@ body {
 .category {
     display: flex;
     justify-content: center;
-    gap: 15px;
-    margin-bottom: 30px; /* Khoảng cách đã được thu hẹp */
+    align-items: center; /* Căn giữa các nút theo chiều dọc */
+    gap: 10px;
+    margin: 30px auto;
+    padding: 8px 15px; /* Padding vừa đủ để bao quanh các nút */
+    width: fit-content;
 }
+
 /* Khôi phục lại khung cho từng nút bấm */
 .cat-item {
-    padding: 12px 30px;
+    padding: 10px 22px;  /* Giảm nhẹ padding để nút thanh thoát hơn */
     border-radius: 30px;
-    background: rgba(255, 255, 255, 0.05); /* Nền kính mờ */
+    background: rgba(255, 255, 255, 0.05); 
     backdrop-filter: blur(15px);
-    border: 1px solid rgba(255, 255, 255, 0.15); /* Viền khung ban đầu */
+    border: 1px solid rgba(255, 255, 255, 0.15); 
     color: rgba(255,255,255,0.8);
-    font-size: 16px;
+    font-size: 15px;     /* Giảm 1px để cân đối với khung mới */
     font-weight: 600;
     cursor: pointer;
     transition: all 0.4s ease;
-    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
     display: flex;
     align-items: center;
     gap: 8px;
+    white-space: nowrap; /* Đảm bảo chữ không bao giờ bị nhảy dòng */
 }
 
 /* Hiệu ứng khi Hover và khi được chọn (Active) */
@@ -149,26 +226,63 @@ body {
 /* GRID SẢN PHẨM */
 .products {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 35px;
+    grid-template-columns: repeat(4, 1fr); /* Đổi từ 3 sang 4 */
+    gap: 20px; /* Giảm gap một chút để cân đối 4 cột */
     margin-bottom: 80px;
 }
+/* Container chứa 2 nút */
+.product-buttons {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    margin-top: auto; /* Đẩy cụm nút xuống đáy card để các card luôn đều nhau */
+    align-items: center;
+    justify-content: center;
+}
 
+/* Base style cho cả 2 nút */
+.product-buttons button {
+    flex: 1; /* Chia đều không gian 50/50 */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 10px 4px; /* Giảm padding ngang để chữ không bị xuống dòng */
+    font-size: 13px;   /* Chỉnh font size vừa phải */
+    font-weight: 600;
+    white-space: nowrap; /* QUAN TRỌNG: Không cho chữ xuống dòng gây lệch nút */
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-width: 0; /* Cho phép flexbox co giãn an toàn */
+}
+
+/* Fix icon không bị đè vào chữ */
+.product-buttons button i {
+    font-size: 14px;
+    flex-shrink: 0; /* Icon không bao giờ bị bóp méo */
+}
+
+/* Responsive: Nếu màn hình nhỏ quá chữ vẫn dài, ta ẩn bớt chữ chỉ để icon */
+@media (max-width: 480px) {
+    .product-buttons button span {
+        display: none; /* Ẩn chữ "Thêm giỏ", "Mua ngay" trên mobile để tránh nát layout */
+    }
+    .product-buttons button i {
+        font-size: 18px;
+    }
+}
 /* CARD SẢN PHẨM */
 .card {
     background: rgba(255, 255, 255, 0.05);
     backdrop-filter: blur(25px);
-    -webkit-backdrop-filter: blur(25px);
-    border-radius: 30px;
-    padding: 20px;
+    border-radius: 25px; /* Giảm nhẹ bo góc cho thanh thoát */
+    padding: 15px; /* Giảm padding từ 20px xuống 15px */
     border: 1px solid rgba(255, 255, 255, 0.15);
-    border-top: 1px solid rgba(255, 255, 255, 0.3);
-    border-left: 1px solid rgba(255, 255, 255, 0.3);
     transition: all 0.4s ease;
     display: flex;
     flex-direction: column;
     align-items: center;
-    box-shadow: 0 15px 35px rgba(0,0,0,0.2);
 }
 
 .card:hover {
@@ -181,11 +295,10 @@ body {
 /* KHUNG ẢNH BÊN TRONG CARD */
 .image-box {
     width: 100%;
-    height: 280px;
-    border-radius: 20px;
+    height: 220px; /* Giảm từ 280px xuống 220px để cân bằng với chiều rộng cột mới */
+    border-radius: 18px;
     overflow: hidden;
-    margin-bottom: 15px;
-    position: relative;
+    margin-bottom: 12px;
 }
 
 .image-box img {
@@ -206,8 +319,14 @@ body {
 }
 
 .card h3 {
-    margin: 10px 0 5px 0;
-    font-size: 20px;
+    margin: 5px 0;
+    font-size: 16px; /* Giảm từ 20px xuống 16px để không bị nhảy dòng */
+    text-align: center;
+    display: -webkit-box;
+    -webkit-line-clamp: 2; /* Giới hạn tối đa 2 dòng tên SP */
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    height: 40px; /* Giữ chiều cao cố định để các card bằng nhau */
 }
 
 .card p {
@@ -217,7 +336,7 @@ body {
 }
 
 .price {
-    font-size: 22px;
+    font-size: 18px;
     font-weight: bold;
     color: #00f0ff;
     margin: 15px 0;
@@ -262,78 +381,95 @@ body {
 }
 
 /* NEW COLLECTION */
-.collection {
-    text-align: center;
-    margin-bottom: 40px;
-}
+
 
 .collection h2 {
-    font-size: 32px;
-    letter-spacing: 2px;
-    margin-bottom: 40px;
-    text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+    text-align: center; /* Đưa tiêu đề ra giữa */
+    font-size: 36px;    /* Tăng kích thước chữ cho to hẳn lên */
+    font-weight: 800;   /* Làm chữ dày và đậm hơn */
+    margin-bottom: 50px;/* Tăng khoảng cách dưới để thoáng hơn */
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 4px; /* Giãn cách các chữ cái cho sang trọng */
+    position: relative;
+    text-shadow: 0 0 20px rgba(0, 240, 255, 0.4); /* Thêm hiệu ứng phát sáng nhẹ */
+}
+
+/* Thêm một đường gạch trang trí dưới tiêu đề cho chuyên nghiệp */
+.collection h2::after {
+    content: "";
+    position: absolute;
+    bottom: -15px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 4px;
+    background: #00f0ff; /* Màu xanh Cyan đặc trưng của ní */
+    border-radius: 2px;
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.8);
+}
+.new-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
 }
 
 /* THẺ SẢN PHẨM LỚN (BIG PRODUCT) */
 .big-product {
-    background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(25px);
-    -webkit-backdrop-filter: blur(25px);
-    border-radius: 35px;
-    padding: 30px;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-top: 1px solid rgba(255, 255, 255, 0.3);
-    border-left: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.03); /* Giảm độ sáng nền */
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 25px; /* Bo góc nhẹ hơn cho tinh tế */
+    padding: 25px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
     display: flex;
-    gap: 50px;
+    gap: 40px;
     align-items: center;
-    box-shadow: 0 20px 45px rgba(0,0,0,0.3);
+    max-width: 1000px; /* Giới hạn chiều rộng để không tràn màn hình */
+    margin: 0 auto; /* Căn giữa */
+    box-shadow: 0 15px 35px rgba(0,0,0,0.3);
     transition: 0.4s ease;
     text-align: left;
 }
 
-.big-product:hover {
-    transform: translateY(-8px);
-    border-color: rgba(255, 255, 255, 0.4);
-    box-shadow: 0 25px 50px rgba(0,0,0,0.4), inset 0 0 20px rgba(255, 255, 255, 0.05);
-}
-
 .big-product img {
-    width: 350px;
-    height: 350px;
+    width: 280px; /* Thu nhỏ ảnh lại từ 350px xuống 280px */
+    height: 320px; /* Tỉ lệ đứng sẽ đẹp hơn với quần */
     object-fit: cover;
-    border-radius: 25px;
-    transition: 0.5s ease;
-}
-
-.big-product:hover img {
-    transform: scale(1.03);
+    border-radius: 20px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
 }
 
 .big-product-info h3 {
-    font-size: 36px;
-    margin: 0 0 15px 0;
-    text-shadow: 0 0 10px rgba(255,255,255,0.2);
+    font-size: 28px; /* Giảm font chữ tiêu đề */
+    margin: 5px 0 10px 0;
+    font-weight: 700;
 }
 
 .big-product-info p {
-    font-size: 18px;
-    color: rgba(255,255,255,0.7);
-    margin-bottom: 25px;
+    font-size: 15px; /* Giảm font chữ mô tả */
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 20px;
+    line-height: 1.5;
 }
 
 .big-product-info .price {
-    font-size: 32px;
-    margin-bottom: 30px;
+    font-size: 26px; /* Giảm font chữ giá */
+    margin: 0 0 25px 0;
+    color: #00f0ff;
 }
 
-.big-product-info .buttons {
-    width: auto;
-}
-
-.big-product-info .btn {
-    padding: 12px 25px;
-    font-size: 16px;
+/* Badge "MỚI NHẤT" nhỏ lại */
+.new-badge {
+    background: #00f0ff;
+    color: #000;
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-weight: 800;
+    font-size: 11px;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
 }
 .trending-card {
     background: rgba(255, 255, 255, 0.05);
@@ -394,137 +530,120 @@ body {
     <div class="cat-item" onclick="filterQuan('jogger', this)"><i class="fas fa-fire"></i> Jogger</div>
 </div>
 
-    <div class="products">
-    <div class="card trending-card" data-cat="jeans">
-    <div class="image-box">
-        <img src="images/quancargodanang.jpg" alt="Quần Cargo Pants Đa Năng">
-    </div>
-    
-    <h3>Quần Cargo Pants Đa Năng</h3>
-    <p>quần ni thì kinh rồi quất đi</p>
-    <div class="price">480.000đ</div>
-    
-    <div class="buttons">
-        <button class="btn btn-detail" onclick="openModal('buy', 44)">
-            <i class="fa-solid fa-bolt"></i> Mua ngay
-        </button>
-        
-        <button class="btn btn-cart" onclick="openModal('cart', 44)">
-            <i class="fas fa-cart-plus"></i> Thêm giỏ
-        </button>
-    </div>
+    <div class="products" id="mainQuanGrid">
+    <% if (listQuan.isEmpty()) { %>
+        <div style="grid-column: 1/-1; text-align: center; padding: 50px;">
+            <p style="color: #00f0ff; opacity: 0.6;">Đang cập nhật thêm mẫu quần mới...</p>
+        </div>
+    <% } else { 
+        for (Map<String, Object> p : listQuan) { 
+    %>
+        <div class="card trending-card" data-cat="<%= p.get("dataCat") %>">
+            <div class="image-box">
+                <img src="images/<%= p.get("hinhanh") %>" 
+                     onerror="this.onerror=null; this.src='images/default.jpg';" 
+                     alt="<%= p.get("tensp") %>"
+                     onclick="openModal('detail', <%= p.get("id") %>)">
+            </div>
+            
+            <h3><%= p.get("tensp") %></h3>
+            <div class="price"><%= String.format("%,.0f", (Double)p.get("gia")) %>đ</div>
+            
+            <div class="buttons">
+                <button class="btn btn-detail" onclick="openModal('buy', <%= p.get("id") %>)">
+                    <i class="fa-solid fa-bolt"></i> Mua ngay
+                </button>
+                
+                <button class="btn btn-cart" onclick="openModal('cart', <%= p.get("id") %>)">
+                    <i class="fas fa-cart-plus"></i> Thêm giỏ
+                </button>
+            </div>
+        </div>
+    <% 
+        } 
+    } %>
 </div>
-
-<div class="card trending-card" data-cat="kaki">
-    <div class="image-box">
-        <img src="images/quancargokhaki.jpg" alt="Quần Cargo Khaki">
-    </div>
-    
-    <h3>Quần Cargo Khaki</h3>
-    <p>Nhiều túi hộp tiện lợi, phong cách Techwear cực ngầu.</p>
-    <div class="price">420.000đ</div>
-    
-    <div class="buttons">
-        <button class="btn btn-detail" onclick="openModal('buy', 56)">
-            <i class="fa-solid fa-bolt"></i> Mua ngay
-        </button>
-        
-        <button class="btn btn-cart" onclick="openModal('cart', 56)">
-            <i class="fas fa-cart-plus"></i> Thêm giỏ
-        </button>
-    </div>
-</div>
-
-<div class="card trending-card" data-cat="jeans">
-    <div class="image-box">
-        <img src="images/quanongrongdemin.jpg" alt="Quần Ống Rộng Denim">
-    </div>
-    
-    <h3>Quần Ống Rộng Denim</h3>
-    <p>Chất liệu Jean giấy nhẹ tênh, ống rộng cực hách dáng cho nam giới.</p>
-    <div class="price">420.000đ</div> <div class="buttons">
-        <button class="btn btn-detail" onclick="openModal('buy', 59)">
-            <i class="fa-solid fa-bolt"></i> Mua ngay
-        </button>
-        
-        <button class="btn btn-cart" onclick="openModal('cart', 59)">
-            <i class="fas fa-cart-plus"></i> Thêm giỏ
-        </button>
-    </div>
-</div>
-    </div>
 
     <div class="collection">
-        <h2>NEW COLLECTION</h2>
-        <div class="big-product trending-card" data-id="18">
-    <img src="images/quanbabysweat.jpg" alt="Quần Baby Sweat">
+    <h2>NEW COLLECTION 2026</h2>
     
-    <div class="big-product-info">
-        <h3>Quần Baby Sweat</h3>
-        <p>Thiết kế mới 2026 form rộng cực hot. Chất liệu nỉ bông mềm mại, mang lại sự thoải mái tuyệt đối cho mọi hoạt động.</p>
-        <div class="price">350.000đ</div>
-        
-        <div class="buttons">
-            <button class="btn btn-detail" onclick="openModal('buy', 18)">
-                <i class="fa-solid fa-bolt"></i> Mua ngay
-            </button>
+    <div class="new-grid">
+    <% if (listNewArrivals.isEmpty()) { %>
+        <p style="grid-column: 1/-1; text-align: center; opacity: 0.5;">Đang cập nhật...</p>
+    <% } else { 
+        for (Map<String, Object> p : listNewArrivals) { 
+    %>
+        <div class="product-card glass product-item new-product-card">
+            <div class="new-badge">NEW</div>
             
-            <button class="btn btn-cart" onclick="openModal('cart', 18)">
-                <i class="fas fa-cart-plus"></i> Thêm vào giỏ
-            </button>
-        </div>
-    </div>
-</div>
-    </div>
-
-</div>
-
-
-<div id="productPopup" class="modal" style="display: none; position: fixed; z-index: 10000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(10px); justify-content: center; align-items: center;">
-    <div class="modal-content glass" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 30px; padding: 40px; width: 850px; max-width: 90%; color: white; position: relative; display: flex; gap: 30px; align-items: flex-start;">
-        
-        <span class="close-modal" onclick="closePopup()" style="position: absolute; top: 20px; right: 25px; font-size: 30px; cursor: pointer; color: #888;">&times;</span>
-
-        <div style="flex: 1;">
-            <img id="modal-img" src="" style="width: 100%; border-radius: 20px; object-fit: cover; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
-        </div>
-
-        <div style="flex: 1.2; text-align: left;">
-            <h2 id="modal-title" style="font-size: 2.2rem; margin: 0 0 10px 0; font-weight: 800; color: #fff;"></h2>
-            <h3 id="modal-price" style="font-size: 1.8rem; color: #00f0ff; margin-bottom: 20px;"></h3>
+            <img src="images/<%= p.get("hinhanh") %>" 
+                 onerror="this.onerror=null; this.src='images/default.jpg';" 
+                 alt="<%= p.get("tensp") %>"
+                 onclick="openModal('detail', <%= p.get("id") %>)">
             
-            <p style="font-weight: bold; margin-bottom: 5px;">Mô tả sản phẩm:</p>
-            <p id="modal-desc" style="color: rgba(255,255,255,0.6); line-height: 1.6; margin-bottom: 25px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px;"></p>
-
-            <div style="display: flex; gap: 20px; margin-bottom: 30px; align-items: flex-end;">
-                
-                <div style="flex: 1;">
-                    <label style="display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem;">Chọn Màu:</label>
-                    <select id="modal-color" style="width: 100%; padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white; outline: none; cursor: pointer;">
-                        <option value="Đen Classic" style="background: #111;">Đen Classic</option>
-                        <option value="Trắng" style="background: #111;">Trắng</option>
-                        <option value="Xám" style="background: #111;">Xám</option>
-                    </select>
-                </div>
-
-                <div style="flex: 1;">
-                    <label style="display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem;">Chọn Size:</label>
-                    <select id="modal-size" style="width: 100%; padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white; outline: none; cursor: pointer;">
-                        <option value="S" style="background: #111;">S</option>
-                        <option value="M" style="background: #111;">M</option>
-                        <option value="L" style="background: #111;">L</option>
-                        <option value="XL" style="background: #111;">XL</option>
-                    </select>
-                </div>
-
-                <div style="flex: 1;">
-                    <label style="display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem;">Số lượng:</label>
-                    <input type="number" id="modal-qty" value="1" min="1" style="width: 100%; padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white; text-align: center; outline: none;">
-                </div>
-
+            <div class="product-title"><%= p.get("tensp") %></div>
+            
+            <div class="price" style="color: #00ff88 !important; font-size: 1.2rem; font-weight: 800; margin-top: auto; margin-bottom: 15px; text-align: center; width: 100%;">
+    <%= String.format("%,.0f", (Double)p.get("gia")) %>đ
+</div>
+            
+            <div class="product-buttons">
+                <button class="btn-cart" onclick="openModal('cart', <%= p.get("id") %>)">
+                    <i class="fa-solid fa-cart-plus"></i> <span>Thêm giỏ</span>
+                </button>
+                <button class="btn-buy" onclick="openModal('buy', <%= p.get("id") %>)">
+                    <i class="fa-solid fa-bolt"></i> <span>Mua ngay</span>
+                </button>
             </div>
-            <div id="modal-action-footer">
+        </div>
+    <% 
+        } 
+    } %>
+</div>
+</div>
+
+</div>
+
+
+<div class="glass-overlay" id="productPopup">
+    <div class="glass-popup-container">
+        <button class="close-popup" onclick="closePopup()">&times;</button>
+        
+        <div class="popup-inner-scroll">
+            <div class="popup-content-layout">
+                <div class="product-visual">
+                    <img id="modal-img" src="" alt="Product Image">
                 </div>
+
+                <div class="product-details">
+                    <h2 id="modal-title">Tên Sản Phẩm</h2>
+                    <p class="price-tag" id="modal-price">0 VNĐ</p>
+                    
+                    <div class="detail-section">
+                        <label>Mô tả sản phẩm:</label>
+                        <p id="modal-desc">Thông tin chi tiết về sản phẩm sẽ hiển thị tại đây...</p>
+                    </div>
+
+                    <div class="selection-grid">
+                        <div class="select-box">
+                         <label>Chọn Màu:</label>
+                         <select id="modal-color">
+                          </select>
+                           </div>
+                            <div class="select-box">
+                             <label>Chọn Size:</label>
+                             <select id="modal-size">
+                           </select>
+                          </div>
+                        <div class="select-box">
+                            <label>Số lượng:</label>
+                            <input type="number" id="modal-qty" value="1" min="1">
+                        </div>
+                    </div>
+
+                    <div id="modal-action-footer"></div>
+                </div>
+            </div>
         </div>
     </div>
 </div>

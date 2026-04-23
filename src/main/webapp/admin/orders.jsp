@@ -1,595 +1,1095 @@
+
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8"%>
 <% request.setCharacterEncoding("UTF-8"); response.setCharacterEncoding("UTF-8"); %>
 <%@ page import="java.sql.*,util.DBConnection"%>
-
-<jsp:include page="menu.jsp"/>
-
 <%
     request.setCharacterEncoding("UTF-8");
     Connection conn = null;
     String thongbao = "";
-    String thongbaoLoai = ""; // "success" hoặc "error"
+    String thongbaoLoai = "";
 
     try {
         conn = DBConnection.getConnection();
 
-        // 1. THÊM ĐƠN HÀNG THỦ CÔNG
+        // 1. THÊM ĐƠN HÀNG
         if(request.getParameter("them") != null) {
-            int tkId     = Integer.parseInt(request.getParameter("khachhang_id"));
-            int tongtien = Integer.parseInt(request.getParameter("tongtien"));
-            String hoten  = request.getParameter("hoten");
-            String sdt    = request.getParameter("sdt");
-            String diachi = request.getParameter("diachi");
-            PreparedStatement ps = conn.prepareStatement(
-                "INSERT INTO donhang(khachhang_id,tongtien,hoten,sdt,diachi,trangthai) VALUES(?,?,?,?,?,'choduyet')");
-            ps.setInt(1,tkId); ps.setInt(2,tongtien);
-            ps.setString(3,hoten); ps.setString(4,sdt); ps.setString(5,diachi);
-            ps.executeUpdate();
-            response.sendRedirect("orders.jsp?msg=them_ok"); return;
-        }
-
-        // 2. CẬP NHẬT TRẠNG THÁI
-        if(request.getParameter("capnhat") != null) {
-            int id         = Integer.parseInt(request.getParameter("id"));
-            String trangthai = request.getParameter("trangthai");
-            PreparedStatement ps = conn.prepareStatement(
-                "UPDATE donhang SET trangthai=? WHERE id=?");
-            ps.setString(1,trangthai); ps.setInt(2,id);
-            ps.executeUpdate();
-            response.sendRedirect("orders.jsp?msg=capnhat_ok"); return;
-        }
-
-        // 2b. SỬA THÔNG TIN ĐƠN HÀNG
-        if(request.getParameter("suadon") != null) {
-            int id = Integer.parseInt(request.getParameter("id"));
-            String hoten  = request.getParameter("hoten");
-            String sdt    = request.getParameter("sdt");
-            String diachi = request.getParameter("diachi");
-            long tongtien = Long.parseLong(request.getParameter("tongtien"));
-            PreparedStatement ps = conn.prepareStatement(
-                "UPDATE donhang SET hoten=?, sdt=?, diachi=?, tongtien=? WHERE id=?");
-            ps.setString(1, hoten);
-            ps.setString(2, sdt);
-            ps.setString(3, diachi);
-            ps.setLong(4, tongtien);
-            ps.setInt(5, id);
-            ps.executeUpdate();
-            response.sendRedirect("orders.jsp?msg=sua_ok"); return;
-        }
-
-        // 3. XÓA ĐƠN HÀNG (xóa chi tiết trước, rồi mới xóa đơn)
-        if(request.getParameter("xoa") != null) {
+            conn.setAutoCommit(false);
             try {
-                int id = Integer.parseInt(request.getParameter("xoa"));
-                conn.setAutoCommit(false);
+                String sqlOrder = "INSERT INTO donhang(khachhang_id, tamtinh, phiship, giamgia, ma_giam_gia, phuong_thuc_tt, tongtien, hoten, sdt, diachi, trangthai) VALUES(?,?,?,?,?,?,?,?,?,?,'choduyet')";
+                PreparedStatement ps = conn.prepareStatement(sqlOrder, Statement.RETURN_GENERATED_KEYS);
+                ps.setInt(1, Integer.parseInt(request.getParameter("khachhang_id")));
+                ps.setDouble(2, Double.parseDouble(request.getParameter("tamtinh")));
+                ps.setDouble(3, Double.parseDouble(request.getParameter("phiship")));
+                ps.setDouble(4, Double.parseDouble(request.getParameter("giamgia")));
+                ps.setString(5, request.getParameter("ma_giam_gia"));
+                ps.setString(6, "cod");
+                ps.setDouble(7, Double.parseDouble(request.getParameter("tongtien")));
+                ps.setString(8, request.getParameter("hoten"));
+                ps.setString(9, request.getParameter("sdt"));
+                ps.setString(10, request.getParameter("diachi"));
+                ps.executeUpdate();
 
-                PreparedStatement ps1 = conn.prepareStatement(
-                    "DELETE FROM chitietdonhang WHERE donhang_id=?");
-                ps1.setInt(1,id);
-                ps1.executeUpdate();
-
-                PreparedStatement ps2 = conn.prepareStatement(
-                    "DELETE FROM donhang WHERE id=?");
-                ps2.setInt(1,id);
-                ps2.executeUpdate();
-
+                ResultSet rsKey = ps.getGeneratedKeys();
+                if(rsKey.next()) {
+                    int newOrderId = rsKey.getInt(1);
+                    String jsonStr = request.getParameter("json_products");
+                    if(jsonStr != null && !jsonStr.equals("[]")) {
+                        com.google.gson.JsonArray items = com.google.gson.JsonParser.parseString(jsonStr).getAsJsonArray();
+                        PreparedStatement psDetail = conn.prepareStatement(
+                            "INSERT INTO chitietdonhang(donhang_id, sanpham_id, size_id, mau_id, soluong, gia) VALUES(?,?,?,?,?,?)");
+                        for (com.google.gson.JsonElement el : items) {
+                            com.google.gson.JsonObject obj = el.getAsJsonObject();
+                            psDetail.setInt(1, newOrderId);
+                            psDetail.setInt(2, obj.get("id").getAsInt());
+                            psDetail.setInt(3, obj.get("sizeId").getAsInt());
+                            psDetail.setInt(4, obj.get("mauId").getAsInt());
+                            psDetail.setInt(5, obj.get("qty").getAsInt());
+                            psDetail.setDouble(6, obj.get("price").getAsDouble());
+                            psDetail.executeUpdate();
+                        }
+                    }
+                }
                 conn.commit();
-                response.sendRedirect("orders.jsp?msg=xoa_ok&xoa_id=" + id); return;
-            } catch(Exception ex) {
-                try{ conn.rollback(); }catch(Exception ignored){}
-                thongbao = "Không thể xóa đơn hàng: " + ex.getMessage();
+                response.sendRedirect("orders.jsp?msg=them_ok"); return;
+            } catch (Exception e) {
+                if(conn != null) conn.rollback();
+                thongbao = "Lỗi lưu: " + e.getMessage(); thongbaoLoai = "error";
+            } finally { conn.setAutoCommit(true); }
+        }
+
+        // 2. CẬP NHẬT TRẠNG THÁI ĐƠN HÀNG
+        if(request.getParameter("capnhat") != null) {
+            try {
+                int id = Integer.parseInt(request.getParameter("id"));
+                String tt = request.getParameter("trangthai");
+                String ldh = request.getParameter("ly_do_huy");
+                if(!"huy".equals(tt)) { ldh = null; }
+
+                PreparedStatement ps = conn.prepareStatement("UPDATE donhang SET trangthai=?, ly_do_huy=? WHERE id=?");
+                ps.setString(1, tt);
+                ps.setString(2, ldh);
+                ps.setInt(3, id);
+                ps.executeUpdate();
+                response.sendRedirect("orders.jsp?msg=capnhat_ok"); return;
+            } catch(Exception e) {
+                thongbao = "Lỗi cập nhật: " + e.getMessage();
                 thongbaoLoai = "error";
-            } finally {
-                try{ conn.setAutoCommit(true); }catch(Exception ignored){}
             }
         }
 
     } catch(Exception e) {
-        thongbao  = "Lỗi hệ thống: " + e.getMessage();
+        thongbao = "Lỗi hệ thống: " + e.getMessage();
         thongbaoLoai = "error";
     }
 
-    // Đọc msg từ redirect
     String msgParam = request.getParameter("msg");
-    String xoaId    = request.getParameter("xoa_id");
-    if("xoa_ok".equals(msgParam)){
-        thongbao  = "Đã xóa thành công đơn #" + (xoaId!=null?xoaId:"");
-        thongbaoLoai = "success";
-    } else if("sua_ok".equals(msgParam)){
-        thongbao  = "Cập nhật đơn hàng thành công!";
-        thongbaoLoai = "success";
-    } else if("capnhat_ok".equals(msgParam)){
-        thongbao  = "Cập nhật trạng thái thành công!";
+    if("capnhat_ok".equals(msgParam)){
+        thongbao = "Cập nhật trạng thái thành công!";
         thongbaoLoai = "success";
     } else if("them_ok".equals(msgParam)){
-        thongbao  = "Tạo đơn hàng mới thành công!";
+        thongbao = "Tạo đơn hàng mới thành công!";
         thongbaoLoai = "success";
     }
 %>
-
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Plus+Jakarta+Sans:wght@300;500;700&display=swap" rel="stylesheet">
-
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-    :root {
-        --primary: #00f0ff;
-        --secondary: #7000ff;
-        --red: #ff416c;
-        --green: #00ff88;
-        --bg: #040a0c;
-        --glass: rgba(10,20,25,0.85);
-        --border: rgba(255,255,255,0.08);
-        --ease: all 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
-    }
-    *{ box-sizing:border-box; scrollbar-width:none; }
-    *::-webkit-scrollbar{ display:none; }
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
 
-    body {
-        margin:0; font-family:'Plus Jakarta Sans',sans-serif;
-        background:var(--bg);
-        background-image:
-            radial-gradient(circle at 15% 15%, rgba(0,240,255,0.05) 0%, transparent 40%),
-            radial-gradient(circle at 85% 85%, rgba(112,0,255,0.05) 0%, transparent 40%);
-        background-attachment:fixed; color:#fff; min-height:100vh; padding-bottom:60px;
-    }
+body {
+    font-family: 'Outfit', sans-serif;
+    min-height: 100vh;
+    background:
+        radial-gradient(ellipse 80% 60% at 15% 10%,  rgba(0,120,255,0.38) 0%, transparent 60%),
+        radial-gradient(ellipse 55% 70% at 85% 85%,  rgba(0,60,200,0.32) 0%, transparent 60%),
+        radial-gradient(ellipse 65% 45% at 55% 45%,  rgba(30,100,255,0.18) 0%, transparent 55%),
+        linear-gradient(135deg, #000d1f 0%, #001433 45%, #000e24 100%);
+    color: #e8f0fe;
+    overflow-x: hidden;
+}
+body::before {
+    content: '';
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+        repeating-linear-gradient(45deg,  rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 8px),
+        repeating-linear-gradient(-45deg, rgba(255,255,255,0.008) 0px, rgba(255,255,255,0.008) 1px, transparent 1px, transparent 12px);
+}
+.prism-accent {
+    position: fixed; top: 0; left: 260px; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,140,255,0.5),
+                rgba(30,100,255,0.38), rgba(0,180,255,0.28), transparent);
+    z-index: 2; pointer-events: none;
+}
 
-    .glass-container {
-        max-width:1350px; margin:40px; margin-left:310px; padding:40px;
-        background:var(--glass); backdrop-filter:blur(40px); border-radius:40px;
-        border:1px solid var(--border); box-shadow:0 40px 100px rgba(0,0,0,0.8);
-        animation:fadeInDown 0.8s ease;
-    }
-    @keyframes fadeInDown {
-        from{ opacity:0; transform:translateY(-30px); }
-        to  { opacity:1; transform:translateY(0); }
-    }
+/* ── LAYOUT ── */
+.content { margin-left: 260px; padding: 36px 40px; position: relative; z-index: 1; }
+.page-header { margin-bottom: 28px; display: flex; align-items: center; justify-content: space-between; }
+.page-title  { font-size: 26px; font-weight: 600; letter-spacing: -0.4px; color: #fff; }
+.page-sub    { font-size: 13px; color: rgba(255,255,255,0.38); margin-top: 3px; }
 
-    h2 {
-        font-family:'Orbitron',sans-serif; font-size:22px;
-        letter-spacing:3px; text-shadow:0 0 15px rgba(0,240,255,0.3);
-    }
+/* ── GLASS BUTTON ── */
+.glass-btn-primary {
+    padding: 10px 22px; border-radius: 14px;
+    border: 1px solid rgba(0,140,255,0.28);
+    background: linear-gradient(135deg, rgba(0,120,255,0.38), rgba(0,60,200,0.30));
+    color: #fff; font-size: 13.5px; font-weight: 500;
+    font-family: 'Outfit', sans-serif; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px;
+    transition: all 0.2s;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 4px 20px rgba(0,80,255,0.2);
+}
+.glass-btn-primary:hover {
+    background: linear-gradient(135deg, rgba(0,140,255,0.52), rgba(0,80,220,0.42));
+    transform: translateY(-1px);
+}
 
-    /* ── TOAST ── */
-    .toast {
-        position:fixed; top:30px; right:30px;
-        padding:16px 26px; border-radius:18px;
-        backdrop-filter:blur(25px); z-index:99999;
-        font-weight:700; font-size:13px; display:none;
-        align-items:center; gap:12px;
-        animation:slideInToast 0.4s ease;
-        min-width:280px;
-    }
-    .toast.success {
-        background:rgba(0,255,136,0.1);
-        border:1px solid rgba(0,255,136,0.4);
-        color:var(--green);
-        box-shadow:0 0 30px rgba(0,255,136,0.15);
-    }
-    .toast.error {
-        background:rgba(255,65,108,0.1);
-        border:1px solid rgba(255,65,108,0.4);
-        color:var(--red);
-        box-shadow:0 0 30px rgba(255,65,108,0.15);
-    }
-    .toast-icon{ font-size:18px; }
-    @keyframes slideInToast{
-        from{ transform:translateX(120%); opacity:0; }
-        to  { transform:translateX(0);    opacity:1; }
-    }
+/* ── TABLE CARD ── */
+.glass-card {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(28px) saturate(160%);
+    -webkit-backdrop-filter: blur(28px) saturate(160%);
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 20px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), inset 0 -1px 0 rgba(0,0,0,0.08), 0 20px 60px rgba(0,0,0,0.22);
+    overflow: hidden;
+}
+table { width: 100%; border-collapse: collapse; }
+thead tr { background: rgba(255,255,255,0.06); border-bottom: 1px solid rgba(255,255,255,0.08); }
+th {
+    padding: 13px 14px; font-size: 11px; font-weight: 500;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: rgba(255,255,255,0.36); text-align: left;
+}
+th.center { text-align: center; }
+td {
+    padding: 14px 14px; font-size: 13px;
+    color: rgba(255,255,255,0.78);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    vertical-align: middle;
+}
+tr:last-child td { border-bottom: none; }
+tbody tr { transition: background 0.15s; }
+tbody tr:hover { background: rgba(255,255,255,0.04); }
 
-    /* ── BẢNG ── */
-    .table-wrapper {
-        overflow-x:auto; border-radius:25px;
-        background:rgba(0,0,0,0.3); padding:10px;
-        border:1px solid var(--border);
-    }
-    table{ width:100%; border-collapse:separate; border-spacing:0 8px; }
-    th {
-        padding:12px 5px; font-size:10px; text-transform:uppercase;
-        color:var(--primary); letter-spacing:1px; text-align:center;
-    }
-    td {
-        padding:12px 5px; background:rgba(255,255,255,0.02);
-        text-align:center; border-top:1px solid var(--border);
-        border-bottom:1px solid var(--border); transition:var(--ease); font-size:12px;
-    }
-    td:first-child{ border-left:1px solid var(--border); border-radius:18px 0 0 18px; }
-    td:last-child { border-right:1px solid var(--border); border-radius:0 18px 18px 0; }
-    tr:hover td{ background:rgba(0,240,255,0.08); }
+.id-cell   { color: rgba(255,255,255,0.28); font-size: 12px; font-weight: 500; }
+.name-cell { font-weight: 500; color: #fff; }
+.sub-text  { font-size: 11px; color: rgba(255,255,255,0.35); margin-top: 2px; }
+.money-cell { font-weight: 600; color: #a8c8ff; font-size: 14px; }
+.date-cell  { font-size: 11px; color: rgba(255,255,255,0.35); }
+.center-cell { text-align: center; }
 
-    .cus-info{ text-align:left; max-width:140px; line-height:1.4; padding-left:10px; }
-    .cus-info b{ font-size:14px; color:#fff; }
-    .cus-info small{ font-size:10px; opacity:0.6; }
-    .addr-cell{
-        max-width:170px; font-size:11px; color:#ccc; text-align:left;
-        display:-webkit-box; -webkit-line-clamp:2;
-        -webkit-box-orient:vertical; overflow:hidden; text-overflow:ellipsis;
-    }
-    .reason-input{
-        background:rgba(0,0,0,0.5); border:1px solid var(--border);
-        color:var(--primary); padding:6px 10px; border-radius:10px;
-        font-size:11px; width:130px; outline:none; transition:0.3s; text-align:center;
-    }
-    .reason-input:focus{ border-color:var(--primary); box-shadow:0 0 10px rgba(0,240,255,0.2); }
-    .status-pill{
-        padding:4px 12px; border-radius:20px; font-size:9px;
-        font-weight:800; border:1px solid currentColor; display:inline-block;
-    }
+/* ── STATUS PILLS ── */
+.pill { display: inline-block; padding: 3px 11px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.pill-choduyet { background: rgba(255,200,0,0.12);  color: #ffc940; border: 1px solid rgba(255,200,0,0.25); }
+.pill-dangiao  { background: rgba(0,140,255,0.12);  color: #60b0ff; border: 1px solid rgba(0,140,255,0.25); }
+.pill-dagiao   { background: rgba(0,220,140,0.12);  color: #40e0a0; border: 1px solid rgba(0,220,140,0.25); }
+.pill-huy      { background: rgba(255,60,60,0.12);  color: #ff7070; border: 1px solid rgba(255,80,80,0.25); }
 
-    /* ── BUTTONS ── */
-    .btn-liquid {
-        padding:10px 20px; border-radius:15px;
-        border:1px solid rgba(0,240,255,0.5);
-        color:white; font-weight:700; cursor:pointer;
-        background:linear-gradient(45deg,var(--primary),var(--secondary));
-        transition:0.3s; display:inline-flex; align-items:center; gap:8px; font-size:12px;
-    }
-    .btn-liquid:hover{ transform:translateY(-3px); box-shadow:0 8px 25px rgba(0,240,255,0.4); }
-    .btn-action{
-        width:32px; height:32px; border-radius:10px; border:none;
-        cursor:pointer; transition:0.3s;
-        display:flex; align-items:center; justify-content:center; font-size:12px;
-    }
-    .btn-edit  { background:rgba(0,240,255,0.15);  border:1px solid rgba(0,240,255,0.3);  color:var(--primary); }
-    .btn-delete{ background:rgba(255,65,108,0.15); border:1px solid rgba(255,65,108,0.3); color:var(--red); }
-    .btn-action:hover{ transform:scale(1.15); }
+.update-link {
+    display: inline-block; margin-top: 5px;
+    font-size: 10px; color: rgba(0,160,255,0.8);
+    border: 1px solid rgba(0,140,255,0.25);
+    background: rgba(0,140,255,0.07);
+    border-radius: 8px; padding: 2px 9px;
+    cursor: pointer; transition: all 0.15s; text-decoration: none;
+}
+.update-link:hover { background: rgba(0,140,255,0.18); color: #60d0ff; }
 
-    /* ── MODAL CHUNG ── */
-    .modal{
-        position:fixed; top:0; left:0; width:100%; height:100%;
-        background:rgba(0,0,0,0.85); backdrop-filter:blur(18px);
-        display:none; align-items:center; justify-content:center; z-index:10000;
-    }
-    .modal-content{
-        width:450px; padding:35px;
-        background:var(--glass); border:1px solid var(--border);
-        border-radius:30px; color:white; position:relative;
-        animation:popIn 0.35s cubic-bezier(0.175,0.885,0.32,1.275);
-    }
-    @keyframes popIn{
-        from{ transform:scale(0.8); opacity:0; }
-        to  { transform:scale(1);   opacity:1; }
-    }
-    input,select,textarea{
-        width:100%; padding:12px; margin-top:12px;
-        background:rgba(0,0,0,0.3); border:1px solid var(--border);
-        border-radius:12px; color:white; outline:none; font-size:13px;
-    }
+.reason-input {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.10);
+    color: rgba(255,255,255,0.7);
+    padding: 6px 10px; border-radius: 10px;
+    font-size: 11.5px; width: 130px; outline: none;
+    transition: 0.2s; font-family: 'Outfit', sans-serif; text-align: center;
+}
+.reason-input::placeholder { color: rgba(255,255,255,0.22); }
+.reason-input:focus {
+    border-color: rgba(0,140,255,0.45);
+    box-shadow: 0 0 0 3px rgba(0,120,255,0.12);
+    background: rgba(255,255,255,0.08);
+}
 
-    /* ── CONFIRM DELETE MODAL ── */
-    #confirmModal .modal-content{ width:400px; text-align:center; }
-    .confirm-icon{
-        width:70px; height:70px; border-radius:50%; margin:0 auto 20px;
-        background:rgba(255,65,108,0.12); border:2px solid rgba(255,65,108,0.4);
-        display:flex; align-items:center; justify-content:center;
-        font-size:28px; color:var(--red);
-        box-shadow:0 0 30px rgba(255,65,108,0.2);
-        animation:pulseRed 2s ease infinite;
-    }
-    @keyframes pulseRed{
-        0%,100%{ box-shadow:0 0 20px rgba(255,65,108,0.2); }
-        50%    { box-shadow:0 0 40px rgba(255,65,108,0.5); }
-    }
-    .confirm-title{ font-size:18px; font-weight:800; color:#fff; margin-bottom:10px; }
-    .confirm-sub  { font-size:13px; color:rgba(255,255,255,0.5); margin-bottom:28px; line-height:1.6; }
-    .confirm-id   { color:var(--red); font-weight:900; }
-    .confirm-btns { display:flex; gap:12px; }
-    .btn-cancel-confirm{
-        flex:1; padding:12px; border-radius:14px; border:1px solid var(--border);
-        background:rgba(255,255,255,0.05); color:rgba(255,255,255,0.7);
-        font-weight:700; cursor:pointer; font-size:13px; transition:0.3s;
-    }
-    .btn-cancel-confirm:hover{ background:rgba(255,255,255,0.12); color:#fff; }
-    .btn-confirm-delete{
-        flex:1; padding:12px; border-radius:14px; border:none;
-        background:linear-gradient(135deg,#ff416c,#ff4b2b);
-        color:#fff; font-weight:800; cursor:pointer; font-size:13px;
-        transition:0.3s; display:flex; align-items:center;
-        justify-content:center; gap:8px;
-    }
-    .btn-confirm-delete:hover{
-        transform:translateY(-3px);
-        box-shadow:0 10px 30px rgba(255,65,108,0.5);
-    }
+/* ── ROW ACTION BUTTONS ── */
+.actions { display: flex; justify-content: center; gap: 7px; }
+.btn-row {
+    width: 32px; height: 32px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 13px; transition: all 0.2s; border: none;
+}
+.btn-detail {
+    background: rgba(0,140,255,0.1) !important;
+    border: 1px solid rgba(0,140,255,0.3) !important;
+    color: #60b0ff !important;
+}
+.btn-detail:hover { background: rgba(0,140,255,0.25) !important; box-shadow: 0 0 15px rgba(0,140,255,0.3); }
+
+/* ── POPUP ── */
+.popup {
+    position: fixed; inset: 0;
+    background: rgba(0,8,24,0.72);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    z-index: 200; display: none; align-items: center; justify-content: center;
+}
+.popup-box {
+    width: 480px;
+    background: rgba(0,10,30,0.78);
+    backdrop-filter: blur(40px) saturate(180%); -webkit-backdrop-filter: blur(40px) saturate(180%);
+    border: 1px solid rgba(0,120,255,0.20);
+    border-radius: 24px; padding: 34px;
+    box-shadow: inset 0 1px 0 rgba(0,160,255,0.20), inset 1px 0 0 rgba(0,100,255,0.08),
+                0 40px 80px rgba(0,0,0,0.55), 0 0 100px rgba(0,80,255,0.08);
+    position: relative; overflow: hidden;
+}
+.popup-box::before {
+    content: ''; position: absolute; top: -80px; right: -80px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(0,100,255,0.20) 0%, transparent 70%);
+    pointer-events: none;
+}
+.popup-box::after {
+    content: ''; position: absolute; bottom: -60px; left: -60px;
+    width: 160px; height: 160px;
+    background: radial-gradient(circle, rgba(0,160,255,0.13) 0%, transparent 70%);
+    pointer-events: none;
+}
+.popup-title {
+    font-size: 17px; font-weight: 600; color: #fff;
+    margin-bottom: 22px; display: flex; align-items: center; justify-content: space-between;
+}
+.popup-close {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.45); display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 13px; transition: all 0.15s;
+}
+.popup-close:hover { background: rgba(255,80,80,0.18); color: #ff7070; border-color: rgba(255,80,80,0.25); }
+
+.form-row { margin-bottom: 14px; }
+.form-label {
+    display: block; font-size: 11px; font-weight: 500;
+    color: rgba(255,255,255,0.36); text-transform: uppercase;
+    letter-spacing: 0.07em; margin-bottom: 7px;
+}
+.form-field {
+    width: 100%; padding: 10px 14px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 12px; color: #e8f0fe; font-size: 13.5px;
+    font-family: 'Outfit', sans-serif; outline: none; transition: all 0.2s;
+    -webkit-appearance: none; appearance: none;
+}
+.form-field::placeholder { color: rgba(255,255,255,0.22); }
+.form-field:focus {
+    background: rgba(255,255,255,0.10); border-color: rgba(0,140,255,0.45);
+    box-shadow: 0 0 0 3px rgba(0,120,255,0.12);
+}
+.form-field option { background: #001433; }
+textarea.form-field { resize: vertical; min-height: 72px; }
+.form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+.modal-actions {
+    display: flex; gap: 10px; margin-top: 22px; padding-top: 18px;
+    border-top: 1px solid rgba(255,255,255,0.07);
+}
+.btn-save {
+    flex: 1; padding: 11px; border-radius: 14px;
+    border: 1px solid rgba(0,140,255,0.25);
+    background: linear-gradient(135deg, rgba(0,120,255,0.38), rgba(0,60,200,0.30));
+    color: #fff; font-size: 14px; font-weight: 500;
+    cursor: pointer; font-family: 'Outfit', sans-serif;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.15); transition: all 0.2s;
+}
+.btn-save:hover { background: linear-gradient(135deg, rgba(0,140,255,0.52), rgba(0,80,220,0.42)); transform: translateY(-1px); }
+.btn-cancel-modal {
+    padding: 11px 20px; border-radius: 14px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.10);
+    color: rgba(255,255,255,0.45); font-size: 14px;
+    cursor: pointer; font-family: 'Outfit', sans-serif; transition: all 0.2s;
+}
+.btn-cancel-modal:hover { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.8); }
+
+/* ── TOAST ── */
+.toast {
+    position: fixed; top: 28px; right: 28px;
+    padding: 14px 22px; border-radius: 16px;
+    backdrop-filter: blur(24px); z-index: 10000;
+    font-size: 13px; font-weight: 500;
+    display: none; align-items: center; gap: 10px;
+    min-width: 260px; animation: slideInToast 0.35s ease;
+    font-family: 'Outfit', sans-serif;
+}
+.toast.success {
+    background: rgba(0,220,140,0.12); border: 1px solid rgba(0,220,140,0.30);
+    color: #40e0a0; box-shadow: 0 0 28px rgba(0,200,120,0.14);
+}
+.toast.error {
+    background: rgba(255,60,60,0.12); border: 1px solid rgba(255,80,80,0.28);
+    color: #ff7070; box-shadow: 0 0 28px rgba(255,60,60,0.14);
+}
+@keyframes slideInToast {
+    from { transform: translateX(110%); opacity: 0; }
+    to   { transform: translateX(0);    opacity: 1; }
+}
+.empty-row td { text-align: center; padding: 50px 20px; color: rgba(255,255,255,0.28); font-size: 14px; }
+
+/* ── DETAIL POPUP ── */
+#detailPopup .popup-box { width: 950px; max-width: 95vw; padding: 30px; }
+.summary-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 20px; margin-top: 15px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.03); border-radius: 16px;
+}
+.summary-item { display: flex; flex-direction: column; gap: 4px; }
+.summary-label { font-size: 11px; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 1px; }
+.summary-value { font-size: 14px; font-weight: 600; color: #fff; white-space: nowrap; }
+.summary-total { padding-left: 25px; border-left: 1px solid rgba(255,255,255,0.1); }
+/* ── PRINT POPUP CUSTOM ── */
+.print-box {
+    width: 360px;
+    text-align: center;
+    padding: 28px;
+}
+
+/* layout nút */
+.print-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 20px;
+}
+
+/* nút chung */
+.btn-print {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    padding: 14px;
+    border-radius: 16px;
+    font-weight: 600;
+    font-size: 14px;
+
+    border: 1px solid transparent;
+    cursor: pointer;
+
+    transition: all 0.25s ease;
+}
+
+/* icon */
+.btn-print i {
+    font-size: 14px;
+}
+
+/* ── BLUE (TẠI QUẦY) ── */
+.btn-print-blue {
+    background: linear-gradient(135deg, rgba(0,140,255,0.35), rgba(0,60,200,0.25));
+    border: 1px solid rgba(0,140,255,0.35);
+    color: #60b0ff;
+    box-shadow: 0 0 20px rgba(0,140,255,0.15);
+}
+
+.btn-print-blue:hover {
+    background: linear-gradient(135deg, rgba(0,140,255,0.55), rgba(0,80,220,0.4));
+    transform: translateY(-2px);
+    box-shadow: 0 0 30px rgba(0,140,255,0.35);
+}
+
+/* ── GREEN (SHIP) ── */
+.btn-print-green {
+    background: linear-gradient(135deg, rgba(0,220,140,0.25), rgba(0,160,100,0.2));
+    border: 1px solid rgba(0,220,140,0.35);
+    color: #40e0a0;
+    box-shadow: 0 0 20px rgba(0,200,120,0.12);
+}
+
+.btn-print-green:hover {
+    background: linear-gradient(135deg, rgba(0,220,140,0.45), rgba(0,180,120,0.35));
+    transform: translateY(-2px);
+    box-shadow: 0 0 30px rgba(0,220,140,0.3);
+}
+.btn-print-action {
+    background: rgba(0,220,140,0.1);
+    border: 1px solid rgba(0,220,140,0.3);
+    color: #40e0a0;
+}
+
+.btn-print-action:hover {
+    background: rgba(0,220,140,0.25);
+    box-shadow: 0 0 15px rgba(0,220,140,0.3);
+}
 </style>
+</head>
+<body>
+<jsp:include page="menu.jsp"/>
 
-<!-- ── TOAST NOTIFICATION ── -->
+<!-- ── TOAST ── -->
 <div class="toast" id="toastBox">
-    <span class="toast-icon" id="toastIcon"></span>
+    <span id="toastIcon"></span>
     <span id="toastMsg"></span>
 </div>
 
-<!-- ── CONFIRM XÓA MODAL ── -->
-<div class="modal" id="confirmModal">
-    <div class="modal-content">
-        <div class="confirm-icon"><i class="fas fa-trash-can"></i></div>
-        <div class="confirm-title">Xác nhận xóa đơn hàng</div>
-        <div class="confirm-sub">
-            Bạn có chắc muốn xóa đơn
-            <span class="confirm-id" id="confirmOrderId"></span>?<br>
-            Toàn bộ chi tiết sản phẩm trong đơn sẽ bị xóa vĩnh viễn.
+<div class="prism-accent"></div>
+
+<div class="content">
+    <div class="page-header">
+    <div>
+        <div class="page-title">Quản lý đơn hàng</div>
+        <div class="page-sub">Theo dõi và xử lý tất cả đơn hàng VennShop</div>
+    </div>
+    
+    <div style="display: flex; gap: 12px; align-items: center;">
+        <div style="position: relative;">
+            <i class="fas fa-search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: rgba(255,255,255,0.3); font-size: 13px;"></i>
+            <input type="text" id="orderSearchInput" onkeyup="searchOrder()" 
+                   placeholder="Tìm ID, Tên, SĐT..." 
+                   style="width: 220px; padding: 9px 12px 9px 35px; background: rgba(255,255,255,0.05); border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); font-size: 13px; color: #fff; outline: none;">
         </div>
-        <div class="confirm-btns">
-            <button class="btn-cancel-confirm" onclick="hideModal('confirmModal')">
-                <i class="fas fa-times"></i> Hủy bỏ
-            </button>
-            <button class="btn-confirm-delete" onclick="doDelete()">
-                <i class="fas fa-trash-can"></i> Xóa vĩnh viễn
-            </button>
-        </div>
+        
+        <button class="glass-btn-primary" onclick="openPopup('addPopup')">＋ Tạo đơn mới</button>
     </div>
 </div>
 
-<div class="glass-container">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:25px;">
-        <h2><i class="fa-solid fa-cart-shopping"></i> QUẢN LÝ ĐƠN HÀNG</h2>
-        <button class="btn-liquid" onclick="showModal('addModal')">
-            <i class="fa-solid fa-plus"></i> TẠO ĐƠN MỚI
-        </button>
-    </div>
-
-    <div class="table-wrapper">
+    <div class="glass-card">
         <table>
             <thead>
                 <tr>
-                    <th>ID</th>
-                    <th>Thông tin khách</th>
+                    <th style="width:70px;">ID</th>
+                    <th>Khách hàng</th>
                     <th>Địa chỉ giao</th>
                     <th>Tổng tiền</th>
-                    <th>Trạng thái</th>
-                    <th>Lý do hủy</th>
+                    <th class="center">Trạng thái</th>
+                    <th class="center">Lý do hủy</th>
                     <th>Ngày đặt</th>
-                    <th>Thao tác</th>
+                    <th class="center" style="width:100px;">Hành động</th>
                 </tr>
             </thead>
             <tbody>
             <%
-                if(conn != null) {
-                    String sql = "SELECT d.*, t.username FROM donhang d " +
-                                 "LEFT JOIN taikhoan_khach t ON d.khachhang_id = t.id " +
-                                 "ORDER BY d.id DESC";
-                    ResultSet rs = conn.prepareStatement(sql).executeQuery();
-                    while(rs.next()){
-                        String tt = rs.getString("trangthai");
-                        String color="#f1c40f", txt="Chờ duyệt";
-                        if("dangiao".equals(tt)){ color="#3498db"; txt="Đang giao"; }
-                        else if("dagiao".equals(tt)){ color="#2ecc71"; txt="Đã giao"; }
-                        else if("huy".equals(tt)){ color="#e74c3c"; txt="Hủy"; }
-                        String lyDoHuy = rs.getString("ly_do_huy");
-                        if(lyDoHuy == null) lyDoHuy = "";
-            %>
+    boolean hasRows = false;
+    if(conn != null) {
+        String sql = "SELECT d.*, t.username FROM donhang d " +
+                     "LEFT JOIN taikhoan_khach t ON d.khachhang_id = t.id " +
+                     "ORDER BY d.id DESC";
+        ResultSet rs = conn.prepareStatement(sql).executeQuery();
+        while(rs.next()){
+            hasRows = true;
+            
+            // --- ĐÂY LÀ ĐOẠN SỬA ---
+            int khId = rs.getInt("khachhang_id");
+            String uname = rs.getString("username");
+            
+            // Nếu là ID 1 thì ép tên hiển thị là Khách vãng lai
+            if (khId == 1) {
+                uname = "Khách ngoài (Vãng lai)";
+            } else {
+                uname = (uname != null) ? uname : "—";
+            }
+            
+            String hoten  = rs.getString("hoten")   != null ? rs.getString("hoten")   : "Chưa nhập tên";
+            String sdt    = rs.getString("sdt")     != null ? rs.getString("sdt")     : "";
+            // ------------------------
+
+            String tt = rs.getString("trangthai");
+            String pillClass = "pill-choduyet", pillText = "Chờ duyệt";
+            if("dangiao".equals(tt))  { pillClass="pill-dangiao"; pillText="Đang giao"; }
+            else if("dagiao".equals(tt))  { pillClass="pill-dagiao"; pillText="Đã giao"; }
+            else if("huy".equals(tt))     { pillClass="pill-huy";    pillText="Đã hủy"; }
+            
+            String lyDoHuy = rs.getString("ly_do_huy"); if(lyDoHuy==null) lyDoHuy="";
+            String diachi = rs.getString("diachi")  != null ? rs.getString("diachi")  : "—";
+%>
                 <tr>
-                    <td style="opacity:0.4; font-weight:700;">#<%=rs.getInt("id")%></td>
-                    <td class="cus-info">
-                        <small>TK: <%=rs.getString("username") != null ? rs.getString("username") : "—"%></small><br>
-                        <b><%=rs.getString("hoten") != null ? rs.getString("hoten") : "—"%></b><br>
-                        <span style="color:var(--primary); font-size:10px;"><%=rs.getString("sdt") != null ? rs.getString("sdt") : ""%></span>
-                    </td>
+                    <td class="id-cell">#<%=rs.getInt("id")%></td>
                     <td>
-                        <div class="addr-cell" title="<%=rs.getString("diachi") != null ? rs.getString("diachi") : ""%>">
-                            <%=rs.getString("diachi") != null ? rs.getString("diachi") : "—"%>
-                        </div>
+                        <div class="name-cell"><%=hoten%></div>
+                        <div class="sub-text">TK: <%=uname%> &nbsp;·&nbsp; <%=sdt%></div>
                     </td>
-                    <td>
-                        <b style="color:var(--primary); font-size:15px;">
-                            <%=String.format("%,.0f", rs.getDouble("tongtien"))%>₫
-                        </b>
+                    <td style="max-width:160px;font-size:12px;color:rgba(255,255,255,0.55);">
+                        <%=diachi.length()>50 ? diachi.substring(0,50)+"…" : diachi%>
                     </td>
-                    <td>
-                        <div class="status-pill" style="color:<%=color%>;"><%=txt%></div><br>
-                        <a href="javascript:void(0)"
-                           onclick="editStatus(<%=rs.getInt("id")%>)"
-                           style="font-size:9px; color:var(--primary); text-decoration:none; margin-top:5px;
-                                  display:inline-block; padding:3px 10px; border-radius:8px;
-                                  border:1px solid rgba(0,240,255,0.35);
-                                  background:rgba(0,240,255,0.07);
-                                  transition:0.3s;"
-                           onmouseover="this.style.background='rgba(0,240,255,0.18)'"
-                           onmouseout="this.style.background='rgba(0,240,255,0.07)'">
-                           Cập nhật
-                        </a>
+                    <td class="money-cell"><%=String.format("%,.0f", rs.getDouble("tongtien"))%>₫</td>
+                    <td class="center-cell">
+                        <span class="pill <%=pillClass%>"><%=pillText%></span><br>
+                        <a class="update-link" onclick="openStatus(<%=rs.getInt("id")%>)">Cập nhật</a>
                     </td>
-                    <td>
+                    <td class="center-cell">
                         <input type="text" class="reason-input"
-                               value="<%=lyDoHuy%>"
-                               placeholder="..."
+                               value="<%=lyDoHuy%>" placeholder="..."
                                onchange="saveReason(<%=rs.getInt("id")%>, this.value)">
                     </td>
-                    <td style="font-size:10px; opacity:0.5;">
-                        <%=new java.text.SimpleDateFormat("dd/MM HH:mm").format(rs.getTimestamp("ngaydat"))%>
+                    <td class="date-cell">
+                        <%=new java.text.SimpleDateFormat("dd/MM/yy HH:mm").format(rs.getTimestamp("ngaydat"))%>
                     </td>
                     <td>
-                        <div style="display:flex; gap:5px; justify-content:center;">
-                            <button class="btn-action btn-edit" title="Sửa đơn"
-                                    onclick="editOrder(
-                                        '<%=rs.getInt("id")%>',
-                                        '<%=rs.getString("hoten")!=null?rs.getString("hoten").replace("'","\\'"):""%>',
-                                        '<%=rs.getString("sdt")!=null?rs.getString("sdt"):""%>',
-                                        '<%=rs.getString("diachi")!=null?rs.getString("diachi").replace("'","\\'").replace("\n"," "):""%>',
-                                        '<%=rs.getLong("tongtien")%>'
-                                    )">
-                                <i class="fa-solid fa-pencil"></i>
-                            </button>
-                            <button class="btn-action btn-delete"
-                                    onclick="askDelete(<%=rs.getInt("id")%>)"
-                                    title="Xóa đơn">
-                                <i class="fa-solid fa-trash-can"></i>
-                            </button>
-                        </div>
-                    </td>
+    <div class="actions">
+        
+        <!-- XEM CHI TIẾT -->
+        <button class="btn-row btn-detail" title="Xem chi tiết"
+            onclick="viewOrderDetail(<%=rs.getInt("id")%>)">
+            <i class="fa-regular fa-eye"></i>
+        </button>
+
+        <!-- IN HOÁ ĐƠN -->
+        <button class="btn-row btn-print-action"
+    onclick="openPrintPopup(<%=rs.getInt("id")%>)">
+    <i class="fa-solid fa-print"></i>
+</button>
+
+    </div>
+</td>
                 </tr>
-            <%  } } %>
+            <% } }
+               if(!hasRows){ %>
+                <tr class="empty-row"><td colspan="8">Chưa có đơn hàng nào</td></tr>
+            <% } %>
             </tbody>
         </table>
     </div>
 </div>
 
-<!-- MODAL TẠO ĐƠN -->
-<div class="modal" id="addModal">
-    <div class="modal-content">
-        <span onclick="hideModal('addModal')"
-              style="position:absolute;top:15px;right:20px;cursor:pointer;font-size:22px;color:#aaa;">&times;</span>
-        <h3 style="color:var(--primary); font-size:18px; margin-bottom:5px;">TẠO ĐƠN MỚI</h3>
-        <form method="post">
-            <select name="khachhang_id" required>
-                <% if(conn!=null){
-                       ResultSet rsk = conn.prepareStatement(
-                           "SELECT id,username FROM taikhoan_khach ORDER BY username").executeQuery();
-                       while(rsk.next()){ %>
-                    <option value="<%=rsk.getInt("id")%>"><%=rsk.getString("username")%></option>
-                <% } } %>
-            </select>
-            <input type="text"   name="hoten"    placeholder="Họ tên khách" required>
-            <input type="text"   name="sdt"      placeholder="Số điện thoại" required>
-            <textarea            name="diachi"   placeholder="Địa chỉ giao hàng" rows="2" required></textarea>
-            <input type="number" name="tongtien" placeholder="Tổng tiền (₫)" required>
-            <div style="display:flex; gap:10px; margin-top:20px;">
-                <button type="submit" name="them" class="btn-liquid" style="flex:1; justify-content:center;">
-                    <i class="fas fa-save"></i> LƯU ĐƠN
-                </button>
-                <button type="button" onclick="hideModal('addModal')"
-                        style="flex:1; padding:10px; border-radius:15px; border:1px solid var(--border);
-                               background:rgba(255,255,255,0.05); color:#aaa; cursor:pointer; font-weight:700;">
-                    HỦY
-                </button>
+
+<!-- ====== POPUP: TẠO ĐƠN MỚI ====== -->
+<div class="popup" id="addPopup" style="position:fixed;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(10px);z-index:9999;display:none;align-items:center;justify-content:center;">
+    <div class="popup-box" style="width:1000px;max-height:90vh;background:#000d1f;border:1px solid rgba(0,240,255,0.2);border-radius:24px;padding:30px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 50px 100px rgba(0,0,0,0.5);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-shrink:0;">
+            <span style="font-size:18px;font-weight:800;letter-spacing:1px;color:#fff;">TẠO ĐƠN HÀNG MỚI</span>
+            <div style="cursor:pointer;color:rgba(255,255,255,0.5);font-size:20px;" onclick="closePopup('addPopup')">✕</div>
+        </div>
+
+        <form method="post" id="formAddOrder" style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:30px;flex:1;overflow-y:auto;padding-right:10px;">
+
+                <!-- CỘT TRÁI: THÔNG TIN KHÁCH -->
+                <div>
+                    <p style="font-size:11px;color:#00f0ff;font-weight:800;margin-bottom:15px;letter-spacing:1px;">① KHÁCH HÀNG SHIP</p>
+                    <select class="form-field" name="khachhang_id" id="add_select_khachhang">
+                        <option value="1" data-hoten="Khách lẻ" data-sdt="" data-diachi="">-- Khách vãng lai --</option>
+                        <% if(conn != null) {
+                            ResultSet rsk = conn.createStatement().executeQuery("SELECT id, username FROM taikhoan_khach WHERE id != 1");
+                            while(rsk.next()){ %>
+                            <option value="<%=rsk.getInt("id")%>" data-hoten="<%=rsk.getString("username")%>"><%=rsk.getString("username")%></option>
+                        <% } } %>
+                    </select>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;">
+                        <input class="form-field" type="text" name="hoten" id="add_hoten" placeholder="Họ tên" required>
+                        <input class="form-field" type="text" name="sdt"   id="add_sdt"   placeholder="SĐT"    required>
+                    </div>
+                    <textarea class="form-field" name="diachi" id="add_diachi" placeholder="Địa chỉ giao hàng" style="height:70px;margin-top:10px;resize:none;"></textarea>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px;">
+                        <div>
+                            <label style="font-size:10px;color:rgba(255,255,255,0.4);display:block;margin-bottom:5px;">PHÍ SHIP</label>
+                            <input class="form-field" type="number" name="phiship" id="add_phiship" value="0" oninput="calculateFinalTotal()">
+                        </div>
+                        <div>
+                            <label style="font-size:10px;color:rgba(255,255,255,0.4);display:block;margin-bottom:5px;">MÃ GIẢM GIÁ</label>
+                            <div style="display:flex;gap:5px;">
+                                <input class="form-field" type="text" name="ma_giam_gia" id="promo-input-add" placeholder="Mã..." style="margin-bottom:0;">
+                                <button type="button" onclick="checkPromoAdd()" style="background:#00f0ff;color:#000;border:none;padding:0 12px;border-radius:10px;font-weight:800;font-size:10px;cursor:pointer;">CHECK</button>
+                            </div>
+                        </div>
+                    </div>
+                    <input type="hidden" name="giamgia" id="add_giamgia" value="0">
+                </div>
+
+                <!-- CỘT PHẢI: SẢN PHẨM -->
+                <div style="background:rgba(255,255,255,0.02);padding:20px;border-radius:18px;border:1px solid rgba(255,255,255,0.05);display:flex;flex-direction:column;">
+                    <p style="font-size:11px;color:#34c759;font-weight:800;margin-bottom:15px;letter-spacing:1px;">② DANH SÁCH MÓN HÀNG</p>
+                    <select class="form-field" id="sel_prod" onchange="updatePriceByVariant()">
+    <option value="">-- Chọn sản phẩm --</option>
+                        <% if(conn != null) {
+                           ResultSet rsP = conn.createStatement().executeQuery("SELECT id, tensp, gia FROM sanpham");
+                           while(rsP.next()){ %>
+                            <option value="<%=rsP.getInt("id")%>" data-price="<%=rsP.getDouble("gia")%>"><%=rsP.getString("tensp")%></option>
+                        <% } } %>
+                    </select>
+                    
+                    <div style="display:grid;grid-template-columns:1fr 1fr 60px;gap:8px;margin:10px 0;">
+                        <select class="form-field" id="sel_size" onchange="onChangeSize()">
+                            <% if(conn != null){ ResultSet rsS = conn.createStatement().executeQuery("SELECT * FROM size"); while(rsS.next()){ %>
+                            <option value="<%=rsS.getInt("id")%>"><%=rsS.getString("ten_size")%></option><% } } %>
+                        </select>
+                        <select class="form-field" id="sel_mau" onchange="onChangeMau()">
+                            <% if(conn != null){ ResultSet rsM = conn.createStatement().executeQuery("SELECT * FROM mau"); while(rsM.next()){ %>
+                            <option value="<%=rsM.getInt("id")%>"><%=rsM.getString("ten_mau")%></option><% } } %>
+                        </select>
+                        <input type="number" class="form-field" id="sel_qty" value="1" min="1" style="margin-bottom:0;">
+                    </div>
+                    <button type="button" onclick="addToTempList()" style="width:100%;height:40px;background:rgba(52,199,89,0.15);color:#34c759;border:1px solid #34c759;border-radius:12px;font-weight:800;cursor:pointer;transition:0.2s;">＋ THÊM VÀO ĐƠN</button>
+                    <div style="margin-top:15px;flex:1;min-height:100px;max-height:200px;overflow-y:auto;">
+                        <table style="width:100%;border-collapse:collapse;font-size:12px;">
+                            <tbody id="tempListBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FOOTER FORM -->
+            <div style="margin-top:20px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.1);display:flex;justify-content:space-between;align-items:center;flex-shrink:0;">
+                <div style="display:flex;gap:30px;">
+                    <div style="display:flex;flex-direction:column;">
+                        <span style="font-size:10px;color:rgba(255,255,255,0.4);">GIẢM GIÁ</span>
+                        <span id="display_giamgia_txt" style="font-size:16px;font-weight:700;color:#34c759;">-0₫</span>
+                    </div>
+                    <div style="display:flex;flex-direction:column;">
+                        <span style="font-size:10px;color:#00f0ff;font-weight:800;">TỔNG THANH TOÁN</span>
+                        <span id="display_tongtien" style="font-size:26px;font-weight:900;color:#fff;">0₫</span>
+                    </div>
+                </div>
+                <input type="hidden" id="add_tongtien"     name="tongtien"     value="0">
+                <input type="hidden" id="add_tamtinh_val"  name="tamtinh"      value="0">
+                <input type="hidden"                        name="json_products" id="val_json" value="[]">
+                <button type="submit" name="them" style="background:#00f0ff;color:#000;border:none;padding:15px 40px;border-radius:14px;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 10px 25px rgba(0,240,255,0.25);">LƯU ĐƠN HÀNG</button>
             </div>
         </form>
     </div>
 </div>
 
-<!-- MODAL SỬA ĐƠN HÀNG -->
-<div class="modal" id="editModal">
-    <div class="modal-content" style="width:480px;">
-        <span onclick="hideModal('editModal')"
-              style="position:absolute;top:15px;right:20px;cursor:pointer;font-size:22px;color:#aaa;">&times;</span>
-        <h3 style="color:var(--primary); font-size:18px; margin-bottom:5px;">
-            <i class="fas fa-pencil"></i> SỬA ĐƠN HÀNG <span id="editOrderLabel" style="color:rgba(255,255,255,0.4); font-size:14px;"></span>
-        </h3>
-        <form method="post">
-            <input type="hidden" name="id" id="edit_id">
-            <label style="font-size:11px;color:rgba(255,255,255,0.4);letter-spacing:1px;text-transform:uppercase;margin-top:16px;display:block;">Họ tên khách</label>
-            <input type="text" name="hoten" id="edit_hoten" placeholder="Họ tên khách" required>
-            <label style="font-size:11px;color:rgba(255,255,255,0.4);letter-spacing:1px;text-transform:uppercase;margin-top:10px;display:block;">Số điện thoại</label>
-            <input type="text" name="sdt" id="edit_sdt" placeholder="Số điện thoại" required>
-            <label style="font-size:11px;color:rgba(255,255,255,0.4);letter-spacing:1px;text-transform:uppercase;margin-top:10px;display:block;">Địa chỉ giao hàng</label>
-            <textarea name="diachi" id="edit_diachi" placeholder="Địa chỉ" rows="2" required></textarea>
-            <label style="font-size:11px;color:rgba(255,255,255,0.4);letter-spacing:1px;text-transform:uppercase;margin-top:10px;display:block;">Tổng tiền (₫)</label>
-            <input type="number" name="tongtien" id="edit_tongtien" placeholder="Tổng tiền" required>
-            <div style="display:flex; gap:10px; margin-top:22px;">
-                <button type="submit" name="suadon" class="btn-liquid" style="flex:1; justify-content:center;">
-                    <i class="fas fa-save"></i> LƯU THAY ĐỔI
-                </button>
-                <button type="button" onclick="hideModal('editModal')"
-                        style="flex:1; padding:10px; border-radius:15px; border:1px solid var(--border);
-                               background:rgba(255,255,255,0.05); color:#aaa; cursor:pointer; font-weight:700;">
-                    HỦY
-                </button>
+
+<!-- ====== POPUP: CẬP NHẬT TRẠNG THÁI ====== -->
+<div class="popup" id="statusPopup">
+    <div class="popup-box" style="width:380px;">
+        <div class="popup-title">
+            ↻ Cập nhật trạng thái
+            <div class="popup-close" onclick="closePopup('statusPopup')">✕</div>
+        </div>
+        <form method="post" action="orders.jsp">
+            <input type="hidden" name="capnhat" value="1">
+            <input type="hidden" id="status_order_id" name="id">
+            <div class="form-row">
+                <label class="form-label">Trạng thái đơn hàng</label>
+                <select class="form-field" name="trangthai" id="status_select" onchange="toggleCancelReason()">
+                    <option value="choduyet">Chờ duyệt</option>
+                    <option value="dangiao">Đang giao</option>
+                    <option value="dagiao">Đã giao</option>
+                    <option value="huy">Hủy đơn</option>
+                </select>
+            </div>
+            <div class="form-row" id="reason_row" style="display:none;">
+                <label class="form-label">Lý do hủy đơn</label>
+                <textarea class="form-field" name="ly_do_huy" id="status_ly_do"
+                    placeholder="VD: Khách đổi ý, Hết hàng..." style="height:80px;"></textarea>
+            </div>
+            <div class="modal-actions">
+                <button type="submit" class="btn-save">Xác nhận</button>
+                <button type="button" class="btn-cancel-modal" onclick="closePopup('statusPopup')">Hủy</button>
             </div>
         </form>
     </div>
 </div>
 
-<!-- MODAL CẬP NHẬT TRẠNG THÁI -->
-<div class="modal" id="statusModal">
-    <div class="modal-content">
-        <span onclick="hideModal('statusModal')"
-              style="position:absolute;top:15px;right:20px;cursor:pointer;font-size:22px;color:#aaa;">&times;</span>
-        <h3 style="color:var(--primary); font-size:18px; margin-bottom:5px;">CẬP NHẬT TRẠNG THÁI</h3>
-        <form method="post">
-            <input type="hidden" name="id" id="status_order_id">
-            <select name="trangthai">
-                <option value="choduyet">⏳ Chờ duyệt</option>
-                <option value="dangiao">🚚 Đang giao</option>
-                <option value="dagiao">✅ Đã giao</option>
-                <option value="huy">❌ Hủy</option>
-            </select>
-            <div style="display:flex; gap:10px; margin-top:20px;">
-                <button type="submit" name="capnhat" class="btn-liquid" style="flex:1; justify-content:center;">
-                    <i class="fas fa-check"></i> CẬP NHẬT
-                </button>
-                <button type="button" onclick="hideModal('statusModal')"
-                        style="flex:1; padding:10px; border-radius:15px; border:1px solid var(--border);
-                               background:rgba(255,255,255,0.05); color:#aaa; cursor:pointer; font-weight:700;">
-                    ĐÓNG
-                </button>
+
+<!-- ====== POPUP: CHI TIẾT ĐƠN HÀNG ====== -->
+<div class="popup" id="detailPopup">
+    <div class="popup-box" style="width:1000px;max-height:90vh;display:flex;flex-direction:column;">
+        <div class="popup-title">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <span>📦 Chi tiết đơn hàng</span>
+                <span id="labelOrderId" style="color: #a8ffcd;"></span>
             </div>
-        </form>
+            <div class="popup-close" onclick="closePopup('detailPopup')">✕</div>
+        </div>
+        
+        <div style="max-height:400px;overflow-y:auto;margin-top:15px;border-radius:12px;background:rgba(0,0,0,0.2);">
+            <table style="width:100%;border-collapse:collapse;">
+                <thead style="position:sticky;top:0;background:#001433;z-index:5;">
+                    <tr>
+                        <th style="padding:12px; width: 80px;">Ảnh</th>
+                        <th style="padding:12px;">Sản phẩm</th>
+                        <th class="center">Size</th>
+                        <th class="center">Màu sắc</th>
+                        <th class="center">SL</th>
+                        <th class="center">Giá bán</th>
+                        <th class="center">Thành tiền</th>
+                    </tr>
+                </thead>
+                <tbody id="detailBody"></tbody>
+            </table>
+        </div>
+        <div id="detailSummary"></div>
     </div>
 </div>
+
+
+<div class="popup" id="printPopup">
+    <div class="popup-box print-box">
+        
+        <div class="popup-title">
+            🖨 Chọn kiểu in
+            <div class="popup-close" onclick="closePopup('printPopup')">✕</div>
+        </div>
+
+        <input type="hidden" id="printOrderId">
+
+        <div class="print-actions">
+            
+            <button class="btn-print btn-print-blue" onclick="printType('taiquay')">
+                <i class="fa-solid fa-receipt"></i>
+                <span>In tại quầy</span>
+            </button>
+
+            <button class="btn-print btn-print-green" onclick="printType('ship')">
+                <i class="fa-solid fa-box"></i>
+                <span>In giao hàng</span>
+            </button>
+
+        </div>
+
+    </div>
+</div>
+
 
 <script>
-/* ── MODAL HELPERS ── */
-function showModal(id){ document.getElementById(id).style.display='flex'; }
-function hideModal(id){ document.getElementById(id).style.display='none'; }
-function editStatus(id){
+/* ── POPUP ── */
+function openPopup(id) {
+    document.getElementById(id).style.display = 'flex';
+    if(id === 'addPopup') {
+        tempItems = [];
+        document.getElementById('tempListBody').innerHTML = '';
+        document.getElementById('add_tamtinh_val').value = 0;
+        document.getElementById('add_giamgia').value = 0;
+        document.getElementById('display_giamgia_txt').innerText = "-0₫";
+        document.getElementById('add_phiship').value = 0;
+        calculateFinalTotal();
+    }
+}
+function closePopup(id) { document.getElementById(id).style.display = 'none'; }
+
+/* ── CLICK OUTSIDE ── */
+document.addEventListener('DOMContentLoaded', function(){
+    ['addPopup','statusPopup','detailPopup'].forEach(function(id){
+        var el = document.getElementById(id);
+        if(el) el.addEventListener('click', function(e){ if(e.target === el) closePopup(id); });
+    });
+
+    <% if(!thongbao.isEmpty()){ %>
+    showToast("<%=thongbao%>", "<%=thongbaoLoai%>");
+    <% } %>
+});
+
+/* ── AUTO FILL KHÁCH ── */
+document.getElementById('add_select_khachhang').addEventListener('change', function() {
+    const opt = this.options[this.selectedIndex];
+    document.getElementById('add_hoten').value  = opt.dataset.hoten  || '';
+    document.getElementById('add_sdt').value    = opt.dataset.sdt    || '';
+    document.getElementById('add_diachi').value = opt.dataset.diachi || '';
+});
+
+/* ── GIỎ HÀNG ── */
+function addToTempList() {
+    const p = document.getElementById('sel_prod');
+    const s = document.getElementById('sel_size');
+    const m = document.getElementById('sel_mau');
+    const q = document.getElementById('sel_qty');
+
+    if (!p.value) return alert("Vui lòng chọn sản phẩm!");
+
+    // ✅ Ưu tiên dùng giá từ biến global (được set sau khi fetch xong)
+    const currentPrice = window._currentPrice 
+        || parseFloat(p.options[p.selectedIndex].dataset.price) 
+        || 0;
+
+    if (!s.value || !m.value) return alert("Vui lòng chọn size và màu!");
+
+    tempItems.push({
+        id:       parseInt(p.value),
+        name:     p.options[p.selectedIndex].text,
+        price:    currentPrice,
+        sizeId:   parseInt(s.value),
+        sizeName: s.options[s.selectedIndex].text,
+        mauId:    parseInt(m.value),
+        mauName:  m.options[m.selectedIndex].text,
+        qty:      parseInt(q.value) || 1
+    });
+
+    renderTempCart();
+}
+
+function renderTempCart() {
+    let html = '', sub = 0;
+    tempItems.forEach((it, i) => {
+        sub += it.price * it.qty;
+        html += `<tr>
+            <td style="padding:8px 0;color:#fff;">${it.name} (${it.sizeName} - ${it.mauName})</td>
+            <td style="text-align:right;">${it.qty} x ${it.price.toLocaleString()}₫</td>
+            <td style="color:#ff7070;cursor:pointer;" onclick="removeItem(${i})">✕</td>
+        </tr>`;
+    });
+    document.getElementById('tempListBody').innerHTML = html;
+    document.getElementById('add_tamtinh_val').value = sub;
+    calculateFinalTotal();
+    checkPromoAdd();
+}
+
+function removeItem(index) { tempItems.splice(index, 1); renderTempCart(); }
+
+/* ── TÍNH TIỀN ── */
+function calculateFinalTotal() {
+    const sub  = parseFloat(document.getElementById('add_tamtinh_val').value) || 0;
+    const ship = parseFloat(document.getElementById('add_phiship').value) || 0;
+    const dis  = parseFloat(document.getElementById('add_giamgia').value) || 0;
+    const final = Math.max(0, sub + ship - dis);
+    document.getElementById('add_tongtien').value    = final;
+    document.getElementById('display_tongtien').innerText = final.toLocaleString() + '₫';
+    const jsonInput = document.getElementById('val_json');
+    if(jsonInput) jsonInput.value = JSON.stringify(tempItems);
+}
+
+/* ── PROMO ── */
+var ADD_PROMOS = {
+<%
+    try {
+        ResultSet rsP2 = conn.createStatement().executeQuery(
+            "SELECT ma_code, phan_tram_giam FROM magiamgia WHERE trang_thai=1 AND ngay_het_han > NOW()");
+        while(rsP2.next()){
+%>
+    '<%=rsP2.getString("ma_code")%>': <%=rsP2.getDouble("phan_tram_giam")%>,
+<% } } catch(Exception e) {} %>
+};
+
+function checkPromoAdd() {
+    const code = document.getElementById('promo-input-add').value.trim().toUpperCase();
+    const sub  = parseFloat(document.getElementById('add_tamtinh_val').value) || 0;
+    if(!code) { updateDiscount(0); return; }
+    if(ADD_PROMOS[code]) {
+        const pct = ADD_PROMOS[code];
+        updateDiscount(sub * pct);
+        showToast("Áp dụng mã " + (pct * 100) + "%", "success");
+    } else {
+        updateDiscount(0);
+        showToast("Mã không hợp lệ", "error");
+    }
+}
+function updateDiscount(amount) {
+    document.getElementById('add_giamgia').value = amount;
+    document.getElementById('display_giamgia_txt').innerText = "-" + amount.toLocaleString() + "₫";
+    calculateFinalTotal();
+}
+
+/* ── TRẠNG THÁI ── */
+function openStatus(id) {
     document.getElementById('status_order_id').value = id;
-    showModal('statusModal');
+    document.getElementById('status_select').value = 'choduyet';
+    document.getElementById('status_ly_do').value = '';
+    document.getElementById('reason_row').style.display = 'none';
+    document.getElementById('statusPopup').style.display = 'flex';
+}
+function toggleCancelReason() {
+    const status = document.getElementById('status_select').value;
+    const row    = document.getElementById('reason_row');
+    const input  = document.getElementById('status_ly_do');
+    if(status === 'huy') { row.style.display = 'block'; input.setAttribute('required','true'); }
+    else                  { row.style.display = 'none';  input.removeAttribute('required'); input.value = ''; }
+}
+function saveReason(id, val) {
+    fetch('updateOrderReason.jsp?id=' + id + '&reason=' + encodeURIComponent(val))
+    .then(r => r.text())
+    .then(data => { if(data.trim()==="success") showToast("Đã lưu lý do hủy","success"); });
 }
 
-/* ── CONFIRM XÓA ── */
-let _deleteUrl = '';
-function askDelete(id){
-    document.getElementById('confirmOrderId').textContent = '#' + id;
-    _deleteUrl = 'orders.jsp?xoa=' + id;
-    showModal('confirmModal');
-}
-function doDelete(){
-    window.location.href = _deleteUrl;
-}
-
-/* ── TOAST ── */
-function showToast(msg, type){
-    const box = document.getElementById('toastBox');
-    const ico = document.getElementById('toastIcon');
-    const txt = document.getElementById('toastMsg');
-
-    box.className = 'toast ' + type;
-    ico.innerHTML = type==='success'
-        ? '<i class="fas fa-check-circle"></i>'
-        : '<i class="fas fa-circle-exclamation"></i>';
-    txt.textContent = msg;
-
-    box.style.display = 'flex';
-    setTimeout(()=>{ box.style.display='none'; }, 3200);
-}
-
-/* ── LƯU LÝ DO HỦY ── */
-function saveReason(id, val){
-    fetch('../UpdateOrderReasonServlet',{
-        method:'POST',
-        headers:{'Content-Type':'application/x-www-form-urlencoded'},
-        body:'id='+id+'&reason='+encodeURIComponent(val)
-    })
-    .then(r=>r.json())
-    .then(d=>{ if(d.status==='success') showToast('Đã lưu lý do hủy đơn #'+id,'success'); })
-    .catch(()=>{ showToast('Không thể lưu lý do!','error'); });
-}
-
-function editOrder(id, hoten, sdt, diachi, tongtien){
-    document.getElementById('edit_id').value       = id;
-    document.getElementById('edit_hoten').value    = hoten;
-    document.getElementById('edit_sdt').value      = sdt;
-    document.getElementById('edit_diachi').value   = diachi;
-    document.getElementById('edit_tongtien').value = tongtien;
-    document.getElementById('editOrderLabel').textContent = '#' + id;
-    showModal('editModal');
-}
-
-/* Đóng modal khi click ra ngoài */
-window.onclick = function(e){
-    ['addModal','statusModal','confirmModal','editModal'].forEach(id=>{
-        const m = document.getElementById(id);
-        if(e.target === m) hideModal(id);
+/* ── CHI TIẾT ĐƠN ── */
+function viewOrderDetail(id) {
+    document.getElementById('labelOrderId').innerText = '#' + id;
+    document.getElementById('detailBody').innerHTML = '<tr><td colspan="6">Đang tải...</td></tr>';
+    openPopup('detailPopup');
+    fetch('order_detail.jsp?id=' + id)
+    .then(r => r.text())
+    .then(html => {
+        document.getElementById('detailBody').innerHTML = html;
+        const ds = document.getElementById('data-summary');
+        if(ds) { document.getElementById('detailSummary').innerHTML = ds.innerHTML; ds.remove(); }
     });
 }
 
-/* ── HIỆN TOAST SAU REDIRECT ── */
-<%
-if(thongbao != null && !thongbao.isEmpty()){
-    String escapedMsg = thongbao.replace("'","\\'");
-%>
-window.addEventListener('DOMContentLoaded',()=>{
-    showToast('<%=escapedMsg%>', '<%=thongbaoLoai%>');
-});
-<% } %>
+/* ── TOAST ── */
+function showToast(msg, type) {
+    const box = document.getElementById('toastBox');
+    box.className = 'toast ' + type;
+    document.getElementById('toastMsg').innerText = msg;
+    box.style.display = 'flex';
+    setTimeout(() => box.style.display = 'none', 3000);
+}
+
+//Khi đổi màu hoặc size → cập nhật giá đúng
+// Cập nhật giá đúng khi người dùng chọn Màu hoặc Size
+let cachedData = null;
+
+/* ── Khi đổi SẢN PHẨM: fetch data, render màu, rồi trigger đổi màu ── */
+function updatePriceByVariant() {
+    const prodSelect = document.getElementById('sel_prod');
+    const spId = prodSelect.value;
+    if (!spId) return;
+
+    const contextPath = "<%=request.getContextPath()%>";
+
+    if (!cachedData || String(cachedData.id) !== String(spId)) {
+        cachedData = null;
+        fetch(contextPath + "/ProductDetailServlet?id=" + spId)
+            .then(res => {
+                if (!res.ok) throw new Error("Server lỗi " + res.status);
+                return res.json();
+            })
+            .then(data => {
+                cachedData = data;
+
+                // 1. Render danh sách MÀU
+                const mauSelect = document.getElementById('sel_mau');
+                mauSelect.innerHTML = '';
+                (data.listMau || []).forEach(m => {
+                    const opt = document.createElement('option');
+                    opt.value = m.id;
+                    opt.textContent = m.ten;
+                    mauSelect.appendChild(opt);
+                });
+
+                // 2. Trigger onChangeMau để render size + giá đúng cho màu đầu tiên
+                onChangeMau();
+            })
+            .catch(err => {
+                console.error("Lỗi fetch:", err);
+                // Fallback: dùng giá gốc, không disable nút
+                updateButton(999);
+            });
+    } else {
+        onChangeMau();
+    }
+}
+
+/* ── Khi đổi MÀU: lọc size có hàng của màu đó + cập nhật giá ── */
+function onChangeMau() {
+    if (!cachedData) return;
+
+    const mauSelect  = document.getElementById('sel_mau');
+    const sizeSelect = document.getElementById('sel_size');
+    const mauId = parseInt(mauSelect.value) || 0;
+
+    // Lọc chỉ các size tồn tại (soluong >= 0) của màu này
+    const sizesOfMau = (cachedData.variants || []).filter(v => v.mauId === mauId);
+
+    sizeSelect.innerHTML = '';
+    sizesOfMau.forEach(v => {
+        // Tìm tên size từ listSize
+        const sizeInfo = (cachedData.listSize || []).find(s => s.id === v.sizeId);
+        if (!sizeInfo) return;
+        const opt = document.createElement('option');
+        opt.value = v.sizeId;
+        opt.textContent = sizeInfo.ten;
+        opt.dataset.soluong = v.soluong;
+        opt.dataset.gia = v.gia;
+        sizeSelect.appendChild(opt);
+    });
+
+    // Trigger tính giá + tồn kho cho size đầu tiên
+    onChangeSize();
+}
+
+/* ── Khi đổi SIZE: cập nhật giá + tồn kho ── */
+function onChangeSize() {
+    if (!cachedData) return;
+
+    const prodSelect = document.getElementById('sel_prod');
+    const mauSelect  = document.getElementById('sel_mau');
+    const sizeSelect = document.getElementById('sel_size');
+
+    const mauId  = parseInt(mauSelect.value)  || 0;
+    const sizeId = parseInt(sizeSelect.value) || 0;
+
+    let giaCuoi = parseFloat(cachedData.gia) || 0;
+    let tonKho  = 0;
+
+    // ✅ Ép kiểu rõ ràng khi so sánh vì JSON có thể trả number hoặc string
+    const variant = (cachedData.variants || []).find(
+        v => parseInt(v.mauId) === mauId && parseInt(v.sizeId) === sizeId
+    );
+
+    console.log("DEBUG variants:", cachedData.variants);
+    console.log("DEBUG tìm:", { mauId, sizeId }, "→ kết quả:", variant);
+
+    if (variant) {
+        giaCuoi = variant.gia > 0 ? parseFloat(variant.gia) : giaCuoi;
+        tonKho  = parseInt(variant.soluong) || 0;
+    }
+
+    // ✅ Lưu giá vào dataset để addToTempList() đọc được
+    prodSelect.options[prodSelect.selectedIndex].dataset.price = giaCuoi;
+    // ✅ Lưu thêm vào biến global để addToTempList() không bị race condition
+    window._currentPrice  = giaCuoi;
+    window._currentTonKho = tonKho;
+
+    updateButton(tonKho);
+}
+
+/* ── Cập nhật nút THÊM ── */
+function updateButton(tonKho) {
+    const btnThem = document.querySelector('button[onclick="addToTempList()"]');
+    if (!btnThem) return;
+
+    // ✅ Ép kiểu int phòng trường hợp truyền vào string/undefined
+    tonKho = parseInt(tonKho) || 0;
+
+    if (tonKho <= 0) {
+        btnThem.disabled = true;
+        btnThem.innerText = "HẾT HÀNG (Kho: 0)";
+        btnThem.style.opacity = "0.5";
+        btnThem.style.cursor = "not-allowed";
+    } else {
+        btnThem.disabled = false;
+        btnThem.innerText = `＋ THÊM VÀO ĐƠN (Còn: ${tonKho})`;  // ✅ số hiện ra đây
+        btnThem.style.opacity = "1";
+        btnThem.style.cursor = "pointer";
+    }
+}
+
+function searchOrder() {
+    let input = document.getElementById("orderSearchInput");
+    let filter = input.value.toUpperCase();
+    let table = document.querySelector("table");
+    let tr = table.getElementsByTagName("tr");
+
+    for (let i = 1; i < tr.length; i++) {
+        // Cột ID (index 0)
+        let tdId = tr[i].getElementsByTagName("td")[0];
+        // Cột Khách hàng (index 1 - chứa cả tên và SĐT trong div name-cell và sub-text)
+        let tdCustomer = tr[i].getElementsByTagName("td")[1];
+        
+        if (tdId || tdCustomer) {
+            let idText = tdId.textContent || tdId.innerText;
+            let customerText = tdCustomer.textContent || tdCustomer.innerText;
+            
+            // Nếu filter khớp với ID hoặc khớp với bất kỳ chữ nào trong cột Khách hàng (Tên/SĐT)
+            if (idText.toUpperCase().indexOf(filter) > -1 || 
+                customerText.toUpperCase().indexOf(filter) > -1) {
+                tr[i].style.display = "";
+            } else {
+                tr[i].style.display = "none";
+            }
+        }
+    }
+}
+
+function openPrintPopup(orderId) {
+    document.getElementById('printOrderId').value = orderId;
+
+    // 👉 MỞ popup in (KHÔNG LIÊN QUAN detail nữa)
+    document.getElementById('printPopup').style.display = 'flex';
+}
+
+function printType(type) {
+    const id = document.getElementById('printOrderId').value;
+
+    if(type === "taiquay") {
+        window.open('print_invoice.jsp?id=' + id, '_blank');
+    }
+    else if(type === "ship") {
+        window.open('print_ship.jsp?id=' + id, '_blank');
+    }
+
+    closePopup('printPopup');
+}
 </script>
+</body>
+</html>
